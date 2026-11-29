@@ -9,9 +9,13 @@
   "context": "98K",
   "settings": "f16 KV cache, no drafter (it was slower), vision projector loaded; temp 1.0, top-p 1.0, top-k off",
   "thinking": "on · effort medium",
-  "agent": "Hermes Agent 0.23.3, one-shot (`hermes chat --oneshot`); tools: terminal, file, code execution, todo (no web, no skills, no memory tool); max 80 turns; reasoning effort medium; context compression on (starts at 50% of the window, keeps the first 3 and last 20 messages, summarised by the same model); Hermes gateway stopped, leftover processes killed and its shared scratch folder emptied before and after every task",
+  "agent": "Hermes Agent 0.23.3, one-shot (`hermes chat --oneshot`); tools: terminal, file, code execution, todo (no web, no skills, no memory tool); max 80 turns; reasoning effort medium; context compression on (starts at 50% of the window, keeps the first 3 and last 20 messages, summarised by the same model); Hermes gateway stopped, leftover processes killed and its shared scratch folder emptied before and after every task; two runs: a timed one (27 Nov 2026, stopped at each round's limit) and a no-limit one (29 Nov 2026, 2-hour safety cap per task)",
   "engine": "llama.cpp b12588 (CUDA 13 build), all layers on GPU (`--fit off`), 1 slot, 98,304 context, Jinja chat template, flash attention and batch sizes at llama.cpp defaults, no fixed seed; served by a llama.cpp router (the tester's everyday setup)",
   "measured": "prefill ~1,130 tok/s · decode ~51 tok/s",
   "speed": "51",
-  "submitted_by": "eightyFJ"
+  "submitted_by": "eightyFJ",
+  "runs": [
+    "inkling-2-mini",
+    "inkling-2-mini-untimed"
+  ]
 }
