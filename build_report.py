@@ -155,10 +155,9 @@ def main():
             f'<span class="sub">{esc(m["maker"])}</span>'
             f'<span class="sub spec">{esc(m["spec"])} · {esc(m["context"])} context · thinking {esc(m["thinking"].replace(" · ", ", "))} · '
             f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span></th>'
+            f'<td class="num total">{total}</td>'
             f'<td><span class="pill {m["kind"]}">{esc(CARDS[m["card"]]["pill"])}</span></td>'
-
             + "".join(cell_round(j, tot) for _, j, tot in r["rounds"])
-            + f'<td class="num total">{total}</td>'
             + f'<td class="num">{avg}</td>'
             f'<td class="num {"bad" if r["fd"] >= 4 else ""}">{r["fd"] if ran else ""}</td>'
             f'<td class="num">{r["to"] if ran else ""}</td>'
