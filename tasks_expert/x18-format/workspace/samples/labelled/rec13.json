@@ -1,0 +1,14 @@
+{
+ "version": 3,
+ "id": 2891,
+ "active": false,
+ "calibrated": true,
+ "name": "Zürich-7",
+ "delta": 4381,
+ "city": "Zürich",
+ "tags": [
+  "sensor/temp",
+  "site/roof"
+ ],
+ "crc_ok": true
+}

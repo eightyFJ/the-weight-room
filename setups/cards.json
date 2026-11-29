@@ -1,0 +1,4 @@
+{
+  "rtx-3090-24gb": {"pill": "Local · RTX 3090 24GB", "kind": "local"},
+  "cloud": {"pill": "Cloud", "kind": "cloud"}
+}

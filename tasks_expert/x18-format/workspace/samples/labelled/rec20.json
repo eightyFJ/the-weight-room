@@ -1,0 +1,22 @@
+{
+ "version": 3,
+ "id": 821328,
+ "active": false,
+ "calibrated": false,
+ "name": "São Paulo-34",
+ "temp": 2.9,
+ "delta": -3796,
+ "city": "Reykjavík",
+ "count": 96448,
+ "tags": [
+  "fw/2.1.3",
+  "Reykjavík"
+ ],
+ "readings": [
+  19.21,
+  20.83,
+  18.29,
+  36.45
+ ],
+ "crc_ok": false
+}

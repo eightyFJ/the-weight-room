@@ -1,0 +1,17 @@
+{
+  "key": "arete-27b",
+  "name": "Arete 27B",
+  "maker": "Nous Research (Qwen 3.8 27B fine-tune)",
+  "card": "rtx-3090-24gb",
+  "kind": "local",
+  "weights": "Q4_K_M with MTP head (JoeGuglielmucci GGUF)",
+  "spec": "Q4_K_M · KV q8_0 · drafter on · vision",
+  "context": "98K",
+  "settings": "q8_0 KV cache, MTP drafter (3 tokens), vision projector loaded; temp 1.0, top-k 20, top-p 0.95",
+  "thinking": "on · effort medium",
+  "agent": "Hermes Agent 0.23.3, one-shot (`hermes chat --oneshot`); tools: terminal, file, code execution, todo (no web, no skills, no memory tool); max 80 turns; reasoning effort medium; context compression on (starts at 50% of the window, keeps the first 3 and last 20 messages, summarised by the same model); Hermes gateway stopped, leftover processes killed and its shared scratch folder emptied before and after every task",
+  "engine": "llama.cpp b12588 (CUDA 13 build), all layers on GPU (`--fit off`), 1 slot, 98,304 context, Jinja chat template, flash attention and batch sizes at llama.cpp defaults, no fixed seed; served by a llama.cpp router (the tester's everyday setup)",
+  "measured": "prefill ~1,050 tok/s · decode 71–75 tok/s",
+  "speed": "71–75",
+  "submitted_by": "eightyFJ"
+}

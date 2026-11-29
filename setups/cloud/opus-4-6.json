@@ -1,0 +1,17 @@
+{
+  "key": "opus-4-6",
+  "name": "Claude Opus 4.6",
+  "maker": "Anthropic",
+  "card": "cloud",
+  "kind": "cloud",
+  "weights": "API model claude-opus-4-6",
+  "spec": "full model (cloud)",
+  "context": "200K",
+  "settings": "effort medium",
+  "thinking": "on · adaptive, effort medium",
+  "agent": "Claude Code 2.1.332 headless (`claude -p`) on a Claude subscription; tools: Bash, PowerShell, Read, Edit, Write, Glob, Grep; no web, no subagents, advisor off",
+  "engine": "Anthropic cloud",
+  "measured": "",
+  "speed": "",
+  "submitted_by": "eightyFJ"
+}

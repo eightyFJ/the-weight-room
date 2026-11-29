@@ -1,0 +1,109 @@
+name: Checks
+
+# Same shape as larger projects' CI: work out what the pull request touches, run only the lanes that matter, and
+# have one gate job ("All checks pass") that branch protection requires.
+#   - Submission checks: every setup and results file (python check_submission.py). Always runs.
+#   - Repository guards: no big files, no names that differ only by case, no unrelated history. Always runs.
+#   - Task and code checks: only when the PR changes something outside setups/ and results/. Unlocks the hidden
+#     checks and proves every checker again (fails the untouched folder, passes the reference, fails a wrong one).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read   # nothing here can write to the repo
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect affected areas
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.lanes.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: lanes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi   # push: run everything
+          git diff --name-only "$BASE"...HEAD > changed.txt
+          cat changed.txt
+          if grep -qvE '^(setups|results)/' changed.txt; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+
+  submission:
+    name: Submission checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Setups and results are complete, consistent and free of personal data
+        run: python -I check_submission.py
+      - name: The results page builds
+        run: python -I build_report.py
+
+  guards:
+    name: Repository guards
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: No file over 10 MB
+        if: ${{ !cancelled() }}
+        run: |
+          big=$(git ls-files -z | xargs -0 -I{} find {} -maxdepth 0 -type f -size +10M)
+          if [ -n "$big" ]; then echo "Files over 10 MB:"; echo "$big"; exit 1; fi
+      - name: No names that differ only by case
+        if: ${{ !cancelled() }}
+        run: |
+          dup=$(git ls-files | sort -f | uniq -di)
+          if [ -n "$dup" ]; then echo "Paths that clash on Windows and macOS:"; echo "$dup"; exit 1; fi
+      - name: Pull request shares history with main
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git merge-base "$BASE" HEAD > /dev/null || { echo "This branch has unrelated history"; exit 1; }
+
+  code:
+    name: Task and code checks
+    needs: detect
+    if: ${{ needs.detect.outputs.code == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Scripts compile
+        run: python -m py_compile *.py
+      - name: Unlock the hidden checks
+        run: 7z x -y answers.7z -p"$(grep -oP 'password is \*\*`\K[^`]+' README.md)" > /dev/null
+      - name: Every checker still fails the untouched folder and passes the reference
+        run: |
+          python -I validate.py
+          python -I validate_hard.py
+          python -I validate_tricky.py
+          python -I validate_expert.py
+
+  all-checks-pass:
+    name: All checks pass
+    if: ${{ always() }}
+    needs: [detect, submission, guards, code]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          # a skipped code lane is fine (data-only PR); anything else must succeed
+          bad=$(echo "$RESULTS" | python3 -c "import json,sys; n=json.load(sys.stdin); print(' '.join(k for k,v in n.items() if v['result'] not in ('success',) and not (k=='code' and v['result']=='skipped')))")
+          if [ -n "$bad" ]; then echo "Failed: $bad"; exit 1; fi

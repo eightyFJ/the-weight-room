@@ -1,0 +1,14 @@
+{
+ "version": 3,
+ "id": 106,
+ "active": true,
+ "calibrated": false,
+ "temp": 5.5,
+ "readings": [
+  34.77,
+  34.61,
+  10.07,
+  29.55
+ ],
+ "crc_ok": false
+}

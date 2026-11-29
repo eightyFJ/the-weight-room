@@ -1,0 +1,14 @@
+{
+ "version": 2,
+ "id": 19,
+ "name": "yard-75",
+ "temp": -6.1,
+ "delta": 3473,
+ "tags": [
+  "calibrated",
+  "outdoor",
+  "battery-low",
+  "north"
+ ],
+ "crc_ok": true
+}

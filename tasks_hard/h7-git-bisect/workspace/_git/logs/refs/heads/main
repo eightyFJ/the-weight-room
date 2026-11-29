@@ -1,0 +1,14 @@
+0000000000000000000000000000000000000000 1f59c78b2679520024ccd38af1f0c3e1a2bf1ffe Dev <dev@example.invalid> 1790856000 +0000	commit (initial): Add stats module
+1f59c78b2679520024ccd38af1f0c3e1a2bf1ffe 3843c9be36194ff461ab834192e779491221f69b Dev <dev@example.invalid> 1790942400 +0000	commit: Add median
+3843c9be36194ff461ab834192e779491221f69b f483f89081a91da9142779627fd7a1313cb15595 Dev <dev@example.invalid> 1791028800 +0000	commit: Add tests
+f483f89081a91da9142779627fd7a1313cb15595 500ab183b44511c81db13b0ee2dc4623b2c87f83 Dev <dev@example.invalid> 1791115200 +0000	commit: Add mode
+500ab183b44511c81db13b0ee2dc4623b2c87f83 9bb3a23eef29f3927a8ccfc99f7c9d70eedb08ed Dev <dev@example.invalid> 1791201600 +0000	commit: Add README
+9bb3a23eef29f3927a8ccfc99f7c9d70eedb08ed 56e3f7d7b42a5596cb1316feea692dbab41fdeb0 Dev <dev@example.invalid> 1791288000 +0000	commit: Add spread
+56e3f7d7b42a5596cb1316feea692dbab41fdeb0 7bf1fbe888565efb75f390b156b10cb727e59b4e Dev <dev@example.invalid> 1791374400 +0000	commit: Document usage
+7bf1fbe888565efb75f390b156b10cb727e59b4e e39070fa77e7fae578364eaf787e4018dbe2f99e Dev <dev@example.invalid> 1791460800 +0000	commit: Add variance
+e39070fa77e7fae578364eaf787e4018dbe2f99e 3ad3e0af7811a9fb30640c84759d0954d9c409d0 Dev <dev@example.invalid> 1791547200 +0000	commit: Speed up median for large inputs
+3ad3e0af7811a9fb30640c84759d0954d9c409d0 a397cd967a69ec26185cb6fd4a96ce5954e9d0f1 Dev <dev@example.invalid> 1791633600 +0000	commit: Add stdev
+a397cd967a69ec26185cb6fd4a96ce5954e9d0f1 2309193650fa8cc91770e549fef149a370913af4 Dev <dev@example.invalid> 1791720000 +0000	commit: Add docstrings
+2309193650fa8cc91770e549fef149a370913af4 9d0a3c8c54a2da837eb49cb06bc56e5f9adb9e6c Dev <dev@example.invalid> 1791806400 +0000	commit: Add clamp
+9d0a3c8c54a2da837eb49cb06bc56e5f9adb9e6c 93d835f3c7ae54cf9a901b6f45566cd4ff437ec5 Dev <dev@example.invalid> 1791892800 +0000	commit: Update README
+93d835f3c7ae54cf9a901b6f45566cd4ff437ec5 75bbb6b7001bbc96bd83b3c68af5d89d0074bf1b Dev <dev@example.invalid> 1791979200 +0000	commit: Tidy imports

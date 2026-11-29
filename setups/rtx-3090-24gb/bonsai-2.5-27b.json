@@ -1,0 +1,17 @@
+{
+  "key": "bonsai-2.5-27b",
+  "name": "Bonsai 2.5 27B · 98K",
+  "maker": "PrismML (compressed Qwen 3.8 27B)",
+  "card": "rtx-3090-24gb",
+  "kind": "local",
+  "weights": "Q2_0 + MTP head (7.9 GB), stock-llama.cpp format",
+  "spec": "Q2_0 (2-bit) · KV q8_0 · drafter on",
+  "context": "98K",
+  "settings": "q8_0 KV cache, MTP drafter (3 tokens); temp 1.0, top-k 20, top-p 0.95 (card's thinking-mode settings)",
+  "thinking": "on · effort medium",
+  "agent": "Hermes Agent 0.23.3, one-shot (`hermes chat --oneshot`); tools: terminal, file, code execution, todo (no web, no skills, no memory tool); max 80 turns; reasoning effort medium; context compression on (starts at 50% of the window, keeps the first 3 and last 20 messages, summarised by the same model); Hermes gateway stopped, leftover processes killed and its shared scratch folder emptied before and after every task",
+  "engine": "llama.cpp b12588 (CUDA 13 build), all layers on GPU (`--fit off`), 1 slot, 98,304 context, Jinja chat template, flash attention and batch sizes at llama.cpp defaults, no fixed seed",
+  "measured": "prefill ~1,390 tok/s · decode ~89 tok/s",
+  "speed": "89",
+  "submitted_by": "eightyFJ"
+}

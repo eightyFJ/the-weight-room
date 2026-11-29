@@ -1,0 +1,13 @@
+{
+ "version": 2,
+ "id": 2938,
+ "name": "Zürich-71",
+ "temp": 27.1,
+ "delta": -1371,
+ "city": "São Paulo",
+ "count": 29,
+ "tags": [
+  "lab"
+ ],
+ "crc_ok": true
+}

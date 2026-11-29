@@ -1,0 +1,24 @@
+{
+ "version": 3,
+ "id": 17940,
+ "active": true,
+ "calibrated": true,
+ "name": "Zürich-18",
+ "temp": 43.2,
+ "delta": -4214,
+ "city": "Kraków",
+ "count": 4,
+ "tags": [
+  "fw/2.2.0",
+  "owner/facilities",
+  "fw/2.1.3",
+  "Kraków"
+ ],
+ "readings": [
+  6.39,
+  8.18,
+  -16.39,
+  4.28
+ ],
+ "crc_ok": true
+}

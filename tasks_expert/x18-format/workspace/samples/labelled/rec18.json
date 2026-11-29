@@ -1,0 +1,28 @@
+{
+ "version": 3,
+ "id": 9739,
+ "active": true,
+ "calibrated": false,
+ "name": "Malmö-4",
+ "temp": -17.0,
+ "delta": -2159,
+ "city": "Malmö",
+ "count": 3,
+ "tags": [
+  "owner/ops",
+  "fw/2.2.0",
+  "site/roof",
+  "Oslo"
+ ],
+ "readings": [
+  6.98,
+  6.51,
+  4.81,
+  28.5,
+  28.78,
+  47.69,
+  47.6,
+  45.7
+ ],
+ "crc_ok": false
+}

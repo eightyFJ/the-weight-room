@@ -1,0 +1,15 @@
+{
+ "version": 2,
+ "id": 1765909,
+ "name": "Kraków-37",
+ "temp": -3.0,
+ "delta": -3941,
+ "city": "Kyiv",
+ "tags": [
+  "lab",
+  "battery-low",
+  "spare",
+  "Kyiv"
+ ],
+ "crc_ok": true
+}

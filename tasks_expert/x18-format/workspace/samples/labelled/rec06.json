@@ -1,0 +1,20 @@
+{
+ "version": 3,
+ "id": 24,
+ "active": true,
+ "calibrated": false,
+ "name": "vault-77",
+ "temp": 9.1,
+ "city": "Kraków",
+ "count": 82245,
+ "tags": [
+  "owner/facilities",
+  "site/roof"
+ ],
+ "readings": [
+  30.5,
+  30.65,
+  29.08
+ ],
+ "crc_ok": true
+}

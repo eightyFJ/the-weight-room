@@ -1,0 +1,17 @@
+{
+  "key": "haiku-4-5",
+  "name": "Claude Haiku 4.5",
+  "maker": "Anthropic",
+  "card": "cloud",
+  "kind": "cloud",
+  "weights": "API model claude-haiku-4-5",
+  "spec": "full model (cloud)",
+  "context": "200K",
+  "settings": "Claude Code default thinking (no effort setting on this model)",
+  "thinking": "on · Claude Code default",
+  "agent": "Claude Code 2.1.332 headless (`claude -p`) on a Claude subscription; tools: Bash, PowerShell, Read, Edit, Write, Glob, Grep; no web, no subagents, advisor off",
+  "engine": "Anthropic cloud",
+  "measured": "",
+  "speed": "",
+  "submitted_by": "eightyFJ"
+}

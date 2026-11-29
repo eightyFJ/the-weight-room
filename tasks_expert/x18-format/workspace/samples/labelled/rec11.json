@@ -1,0 +1,16 @@
+{
+ "version": 2,
+ "id": 70,
+ "name": "north-6",
+ "temp": 11.4,
+ "delta": -1576,
+ "city": "Reykjavík",
+ "count": 83,
+ "tags": [
+  "roof",
+  "calibrated",
+  "beta",
+  "outdoor"
+ ],
+ "crc_ok": true
+}

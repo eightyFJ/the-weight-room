@@ -1,0 +1,26 @@
+{
+ "version": 3,
+ "id": 1036595,
+ "active": false,
+ "calibrated": true,
+ "name": "boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room boiler-room",
+ "temp": 15.2,
+ "city": "Gdańsk",
+ "count": 5,
+ "tags": [
+  "fw/2.1.0",
+  "sensor/door",
+  "Gdańsk"
+ ],
+ "readings": [
+  14.1,
+  17.08,
+  14.95,
+  17.75,
+  20.73,
+  23.11,
+  24.66,
+  23.99
+ ],
+ "crc_ok": true
+}

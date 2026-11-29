@@ -1,0 +1,9 @@
+date,description,amount,currency
+2026-01-03,Coffee beans,12.40,EUR
+2026-01-15,Laptop stand,"1,234.50",usd
+2026-01-31,Train,45.10,GBP
+2026-02-01,Refund laptop stand,-200.00,USD
+2026-02-10,Books,+89.99,EUR
+2026-02-28,Hotel,"2,010.05",Gbp
+2026-03-02,Taxi,0.105,EUR
+2026-03-02,Taxi,0.105,EUR
