@@ -116,6 +116,20 @@ def load_run(label, card):
     return run
 
 
+TIERS = [(16, "16", "16 GB or less"), (24, "24", "24 GB"), (48, "48", "32–48 GB"), (128, "128", "64–128 GB"),
+         (float("inf"), "big", "More than 128 GB")]   # memory tiers for the filter, by the card's total GPU memory
+
+
+def mem_tier(gb):
+    return next(t for t in TIERS if gb <= t[0])
+
+
+def free_vram(r):
+    """Free GPU memory recorded just before the model loaded (result field vram_free_mb), per run; None if never measured."""
+    vals = [j.get("vram_free_mb") for x in r["runs"] for _, j, _, _ in x["rounds"] if j and j.get("vram_free_mb")]
+    return min(vals) / 1024 if vals else None
+
+
 def mean(xs):
     return sum(xs) / len(xs) if xs else 0
 
@@ -201,11 +215,21 @@ def main():
         tok = per(lambda x: ("≥" if x["tok_missing"] else "") + f'{x["tok"] / 1000:.0f}k') if ran else ""
         mins = per(lambda x: f'{round(x["sec"] / 60)}') + " min" if ran else ""
         tos = per(lambda x: str(x["to"])) if ran else ""
+        if m["kind"] == "local":
+            gb = CARDS[m["card"]]["vram_gb"]
+            use = m.get("gpu_use", "desktop")
+            fv = free_vram(r)
+            attrs = f' data-tier="{mem_tier(gb)[1]}" data-use="{use}"'
+            hw = (f'<span class="sub hw"><span class="tag {use}">{"Desktop GPU" if use == "desktop" else "Dedicated GPU"}</span> '
+                  f'{num(gb)} GB card · ' + (f'{fv:.1f} GB free at start' if fv else 'free memory not measured') + '</span>')
+            rank = '<span class="rank"></span>'
+        else:
+            attrs, hw, rank = ' data-ref="1"', '<span class="sub hw"><span class="tag ref">Reference</span> not ranked</span>', ""
         summary.append(
-            f'<tr class="{m["kind"]}"><th scope="row"><span class="mname">{esc(m["name"])}</span> {status}'
+            f'<tr class="{m["kind"]}"{attrs}><th scope="row">{rank}<span class="mname">{esc(m["name"])}</span> {status}'
             f'<span class="sub">{esc(m["maker"])}</span>'
             f'<span class="sub spec">{esc(m["spec"])} · {esc(m["context"])} context · thinking {esc(m["thinking"].replace(" · ", ", "))} · '
-            f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span></th>'
+            f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span>{hw}</th>'
             f'<td class="num total">{total}</td><td class="num within">{within}</td>'
             f'<td><span class="pill {m["kind"]}">{esc(CARDS[m["card"]]["pill"])}</span></td>'
             + "".join(cell_round(entries) for _, entries in r["rounds"])
@@ -256,7 +280,11 @@ def main():
             cells.append(f'<td class="c {cls}" title="{esc(r["m"]["name"] + ": " + tip)}">{txt}<sup>{flags}</sup></td>')
         matrix.append(f'<tr><th scope="row"><span class="tier">{tier}</span> <code>{esc(tid)}</code><span class="sub">{esc(desc)}</span></th>{"".join(cells)}</tr>')
 
-    page = TEMPLATE.replace("{{SUMMARY}}", "\n".join(summary)).replace("{{SETUPS}}", "\n".join(setups)) \
+    # memory filter: only tiers that have a local setup get a button (plus "All")
+    have = {mem_tier(CARDS[m["card"]]["vram_gb"])[1] for m in MODELS if m["kind"] == "local"}
+    tiers = '<button type="button" data-tier="all" aria-pressed="true">All</button>' + "".join(
+        f'<button type="button" data-tier="{k}" aria-pressed="false">{esc(lab)}</button>' for _, k, lab in TIERS if k in have)
+    page = TEMPLATE.replace("{{SUMMARY}}", "\n".join(summary)).replace("{{TIERS}}", tiers).replace("{{SETUPS}}", "\n".join(setups)) \
         .replace("{{MHEAD}}", head).replace("{{MATRIX}}", "\n".join(matrix)).replace("{{DATE}}", date.today().strftime("%d %B %Y")).replace("{{GIFS}}", gif_gallery())
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(page, encoding="utf-8")

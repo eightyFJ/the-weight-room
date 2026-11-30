@@ -1,4 +1,4 @@
 {
-  "rtx-3090-24gb": {"pill": "Local · RTX 3090 24GB", "kind": "local"},
+  "rtx-3090-24gb": {"pill": "Local · RTX 3090 24GB", "kind": "local", "vram_gb": 24},
   "cloud": {"pill": "Cloud", "kind": "cloud"}
 }

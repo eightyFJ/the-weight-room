@@ -6,6 +6,7 @@
   "kind": "local",
   "weights": "unsloth UD-Q4_K_XL",
   "spec": "UD-Q4_K_XL · KV f16 · no drafter · vision · looped ×3",
+  "gpu_use": "desktop",
   "context": "98K",
   "settings": "f16 KV cache, no drafter (it was slower), vision projector loaded; temp 1.0, top-p 1.0, top-k off",
   "thinking": "on · effort medium",

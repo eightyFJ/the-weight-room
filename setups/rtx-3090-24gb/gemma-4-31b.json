@@ -6,6 +6,7 @@
   "kind": "local",
   "weights": "unsloth Q4_K_M",
   "spec": "Q4_K_M · KV q8_0 · no drafter · host prompt cache off (--cache-ram 0) after two server crashes",
+  "gpu_use": "desktop",
   "context": "98K",
   "settings": "q8_0 KV cache (used 24,095 of 24,576 MiB); temp 1.0, top-k 64, top-p 0.95",
   "thinking": "on · effort medium",
