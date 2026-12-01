@@ -124,6 +124,12 @@ def mem_tier(gb):
     return next(t for t in TIERS if gb <= t[0])
 
 
+def family(m):
+    """The model a setup runs, for the model filter: the setup's "model" field, else its name without the setup
+    details after " ·" or " (" (so "Bonsai 2.5 27B · 262K" and "Bonsai 2.5 27B · 98K" group together)."""
+    return m.get("model") or re.split(r" ·| \(", m["name"])[0].strip()
+
+
 def free_vram(r):
     """Free GPU memory recorded just before the model loaded (result field vram_free_mb), per run; None if never measured."""
     vals = [j.get("vram_free_mb") for x in r["runs"] for _, j, _, _ in x["rounds"] if j and j.get("vram_free_mb")]
@@ -215,16 +221,17 @@ def main():
         tok = per(lambda x: ("≥" if x["tok_missing"] else "") + f'{x["tok"] / 1000:.0f}k') if ran else ""
         mins = per(lambda x: f'{round(x["sec"] / 60)}') + " min" if ran else ""
         tos = per(lambda x: str(x["to"])) if ran else ""
+        fam = f' data-model="{esc(family(m))}"'
         if m["kind"] == "local":
             gb = CARDS[m["card"]]["vram_gb"]
             use = m.get("gpu_use", "desktop")
             fv = free_vram(r)
-            attrs = f' data-tier="{mem_tier(gb)[1]}" data-use="{use}"'
+            attrs = f' data-tier="{mem_tier(gb)[1]}" data-use="{use}"' + fam
             hw = (f'<span class="sub hw"><span class="tag {use}">{"Desktop GPU" if use == "desktop" else "Dedicated GPU"}</span> '
                   f'{num(gb)} GB card · ' + (f'{fv:.1f} GB free at start' if fv else 'free memory not measured') + '</span>')
             rank = '<span class="rank"></span>'
         else:
-            attrs, hw, rank = ' data-ref="1"', '<span class="sub hw"><span class="tag ref">Reference</span> not ranked</span>', ""
+            attrs, hw, rank = ' data-ref="1"' + fam, '<span class="sub hw"><span class="tag ref">Reference</span> not ranked</span>', ""
         summary.append(
             f'<tr class="{m["kind"]}"{attrs}><th scope="row">{rank}<span class="mname">{esc(m["name"])}</span> {status}'
             f'<span class="sub">{esc(m["maker"])}</span>'
@@ -284,7 +291,14 @@ def main():
     have = {mem_tier(CARDS[m["card"]]["vram_gb"])[1] for m in MODELS if m["kind"] == "local"}
     tiers = '<button type="button" data-tier="all" aria-pressed="true">All</button>' + "".join(
         f'<button type="button" data-tier="{k}" aria-pressed="false">{esc(lab)}</button>' for _, k, lab in TIERS if k in have)
-    page = TEMPLATE.replace("{{SUMMARY}}", "\n".join(summary)).replace("{{TIERS}}", tiers).replace("{{SETUPS}}", "\n".join(setups)) \
+    # model filter: one entry per model, so every setup of e.g. Inkling 2 Mini can be seen together
+    fams = {}
+    for m in MODELS:
+        fams[family(m)] = fams.get(family(m), 0) + 1
+    models = '<option value="all">All models</option>' + "".join(
+        f'<option value="{esc(f)}">{esc(f)}{f" ({n} setups)" if n > 1 else ""}</option>'
+        for f, n in sorted(fams.items(), key=lambda kv: kv[0].casefold()))
+    page = TEMPLATE.replace("{{SUMMARY}}", "\n".join(summary)).replace("{{TIERS}}", tiers).replace("{{MODELS}}", models).replace("{{SETUPS}}", "\n".join(setups)) \
         .replace("{{MHEAD}}", head).replace("{{MATRIX}}", "\n".join(matrix)).replace("{{DATE}}", date.today().strftime("%d %B %Y")).replace("{{GIFS}}", gif_gallery())
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(page, encoding="utf-8")
