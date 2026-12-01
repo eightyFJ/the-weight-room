@@ -62,14 +62,16 @@ def main(allow_partial=False):
         if f.stem in setups:
             errs.append(f"{where}: the key '{f.stem}' is already used in setups/{setups[f.stem]['card']}/")
         if "runs" in m and (not isinstance(m["runs"], list) or not all(isinstance(x, str) and KEY.match(x) for x in m["runs"])
-                            or f.stem not in m["runs"]):
-            errs.append(f"{where}: 'runs' must be a list of result labels that includes the key itself")
+                            or not m["runs"] or not all(x == f.stem or x.startswith(f.stem + "-") for x in m["runs"])):
+            errs.append(f"{where}: 'runs' must be a non-empty list of result labels, each the key or starting with "
+                        f"'<key>-' (a standard setup has one run, labelled <key>-2h)")
         setups[f.stem] = m
 
     owner = {}   # result label -> setup key
     for k, m in setups.items():
+        owner.setdefault(k, k)              # the 3D round is filed under the bare key (<key>-visual)
         for lb in m.get("runs") or [k]:
-            if lb in owner:
+            if lb in owner and owner[lb] != k:
                 errs.append(f"run '{lb}' is listed by two setups ({owner[lb]} and {k})")
             owner[lb] = k
     seen = {}

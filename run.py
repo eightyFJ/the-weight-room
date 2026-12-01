@@ -261,7 +261,9 @@ def main():
     ap.add_argument("--card", help="hardware card id, e.g. rtx-3090-24gb (see setups/cards.json); results go to "
                                    "results/<card>/<label>.json")
     ap.add_argument("--timed", action="store_true", help="stop each task at the round's time limit (the old standard) "
-                                                         "instead of the 2-hour safety cap")
+                                                         "instead of the 2-hour safety cap. Not needed: the default "
+                                                         "run also gives the within-limit score. To turn an old timed "
+                                                         "run into a standard one, see salvage_timed.py")
     ap.add_argument("--time-cap", type=int, help="seconds per task, overriding both (non-standard: say so in the setup)")
     args = ap.parse_args()
     global TASKS, check, TIME_CAP, LIMIT
