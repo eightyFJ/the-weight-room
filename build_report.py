@@ -216,6 +216,8 @@ def scene_section():
                 txt = '<span class="muted">Blank: draws nothing</span>'
             else:
                 txt = "Works"
+            if t.get("variant"):   # the scene this setup drew from the world's pool
+                txt = f'<b>{esc(t["variant"])}</b>: {txt}'
             size = f' · {t["size_kb"]:.0f} KB' if t.get("size_kb") else ""
             cells.append(f'<td>{txt}<span class="sub">{ok}/{len(p) or CHECKS} checks{size} · '
                          f'{round(t["seconds"] / 60)} min{" (stopped at 2 h)" if t.get("timed_out") else ""}</span></td>')
@@ -243,8 +245,6 @@ def scene_section():
             t = {x["task"]: x for x in (visual_result(key) or {}).get("tasks", [])}.get(tid, {})
             p = t.get("parts") or {}
             facts = []
-            if t.get("variant"):
-                facts.append(f'story: {esc(t["variant"])}')
             if t.get("seconds"):
                 facts.append(f'{round(t["seconds"] / 60)} min')
             if t.get("sent_back") is not None:
@@ -260,11 +260,13 @@ def scene_section():
                      f'aria-label="Watch {esc(title)} by {esc(m["name"])} on YouTube">{img}</a>' if vid else img)
             watch = (f' <a href="https://youtu.be/{esc(vid)}" target="_blank" rel="noopener">Watch on YouTube</a>'
                      if vid else ' <span class="muted">(video coming soon)</span>')
-            figs.append(f'<figure>{media}<figcaption><strong>{esc(m["name"])}</strong>{watch}'
+            scene = f': {esc(t["variant"])}' if t.get("variant") else ""
+            figs.append(f'<figure>{media}<figcaption><strong>{esc(m["name"])}{scene}</strong>{watch}'
                         f'<span class="sub">{" · ".join(facts)}</span></figcaption></figure>')
-        var_line = (f'<p class="prose muted">Story variants: {esc(", ".join(names_v))}. Each model draws one at '
-                    f'random (reproducible from its name, see <code>pick_variant</code> in run.py); the art style, '
-                    f'rules and time are the same for all.</p>' if names_v else "")
+        var_line = (f'<p class="prose muted">Scenes in this world: {esc(", ".join(names_v))}. Each model is dealt '
+                    f'one (shuffled once with a fixed seed and spread evenly; see <code>tasks_visual/{tid}/'
+                    f'assignments.json</code>); the art style, rules and time are the same for all.</p>'
+                    if names_v else "")
         out.append(f'<h3>{esc(title)}</h3>{var_line}' + (f'<div class="gallery videos">{"".join(figs)}</div>' if figs
                                                             else '<p class="prose muted">No videos yet.</p>'))
     return "\n".join(out)
