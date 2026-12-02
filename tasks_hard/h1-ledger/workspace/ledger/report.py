@@ -1,8 +1,8 @@
 from collections import defaultdict
 
 def monthly_totals(transactions, rates):
-    """{'YYYY-MM': total in EUR} including refunds (negative amounts), each month rounded to cents
-    (half up), months sorted."""
+    """{'YYYY-MM': total in EUR} including refunds (negative amounts): each transaction converted to EUR and
+    rounded to cents (half up), then added; months sorted."""
     totals = defaultdict(float)
     for t in transactions:
         if t.amount < 0:
