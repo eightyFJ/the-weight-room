@@ -255,6 +255,8 @@ def run_task(tid, args):
         broken = ""
         while True:
             s0 = time.time()
+            out.flush()
+            pos0 = out.tell()
             p = subprocess.Popen(run_cmd, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                  cwd=str(work) if cloud else None, env=env,
                                  start_new_session=(os.name != "nt"))   # POSIX: own process group, killed as a whole
@@ -273,8 +275,14 @@ def run_task(tid, args):
                 p.wait()
             left = TIME_CAP - (time.time() - t0)
             # guard: a resumed session that fails or ends at once (server crash, lost session) would otherwise be
-            # resent up to 200 times and then recorded; stop instead, and record nothing (no broken runs)
-            if nudges and not timed_out and (p.returncode != 0 or time.time() - s0 < 30):
+            # resent up to 200 times and then recorded; stop instead, and record nothing (no broken runs).
+            # A non-zero exit that still ends with the agent's own result event is a normal stop: Hermes exits 1
+            # when it reaches its step limit (--max-turns), with its usual summary (user OK 2026-12-02).
+            out.flush()
+            with open(base / "events.jsonl", "rb") as f:
+                f.seek(pos0)
+                ended_normally = re.search(rb'"type":\s*"result"', f.read()) is not None
+            if nudges and not timed_out and ((p.returncode != 0 and not ended_normally) or time.time() - s0 < 30):
                 broken = f"resumed session {nudges} ended after {time.time() - s0:.0f}s with exit code {p.returncode}"
                 break
             if timed_out or not args.visual or left < 600 or nudges >= 200:
