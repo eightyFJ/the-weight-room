@@ -308,7 +308,7 @@ def main():
         else:
             attrs, hw, rank = ' data-ref="1"' + fam, '<span class="sub hw"><span class="tag ref">Reference</span> not ranked</span>', ""
         summary.append(
-            f'<tr class="{m["kind"]}"{attrs}><th scope="row">{rank}<span class="mname">{esc(m["name"])}</span> {status}'
+            f'<tr class="{m["kind"]}"{attrs}><th scope="row">{rank}<span class="mname" title="{esc(m["name"])}">{esc(family(m))}</span> {status}'
             f'<span class="sub">{esc(m["maker"])}</span>'
             f'<span class="sub spec">{esc(m["spec"])} · {esc(m["context"])} context · thinking {esc(m["thinking"].replace(" · ", ", "))} · '
             f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span>{hw}</th>'
