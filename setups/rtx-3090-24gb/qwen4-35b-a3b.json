@@ -1,6 +1,6 @@
 {
   "key": "qwen4-35b-a3b",
-  "name": "Qwen4 35B A3B",
+  "name": "Qwen4 35B A3B · IQ4_XS",
   "maker": "Alibaba (Qwen)",
   "card": "rtx-3090-24gb",
   "kind": "local",
