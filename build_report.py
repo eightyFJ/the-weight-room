@@ -221,7 +221,7 @@ def scene_section():
             size = f' · {t["size_kb"]:.0f} KB' if t.get("size_kb") else ""
             cells.append(f'<td>{txt}<span class="sub">{ok}/{len(p) or CHECKS} checks{size} · '
                          f'{round(t["seconds"] / 60)} min{" (stopped at 2 h)" if t.get("timed_out") else ""}</span></td>')
-        rows.append(f'<tr><td class="model">{esc(m["name"])}</td>{"".join(cells)}</tr>')
+        rows.append(f'<tr{" data-ref=\"1\"" if m["kind"] == "cloud" else ""}><td class="model">{esc(m["name"])}</td>{"".join(cells)}</tr>')
     head = "".join(f"<th>{esc(title)}</th>" for _, title in SCENES)
     table = (f'<div class="scroll"><table class="results"><thead><tr><th>Model</th>{head}</tr></thead><tbody>'
              + ("".join(rows) or f'<tr><td colspan="{len(SCENES) + 1}" class="muted">No runs of the new scenes yet.</td></tr>')
@@ -261,7 +261,7 @@ def scene_section():
             watch = (f' <a href="https://youtu.be/{esc(vid)}" target="_blank" rel="noopener">Watch on YouTube</a>'
                      if vid else ' <span class="muted">(video coming soon)</span>')
             scene = f': {esc(t["variant"])}' if t.get("variant") else ""
-            figs.append(f'<figure>{media}<figcaption><strong>{esc(m["name"])}{scene}</strong>{watch}'
+            figs.append(f'<figure{" class=\"cl\"" if m["kind"] == "cloud" else ""}>{media}<figcaption><strong>{esc(m["name"])}{scene}</strong>{watch}'
                         f'<span class="sub">{" · ".join(facts)}</span></figcaption></figure>')
         var_line = (f'<p class="prose muted">Scenes in this world: {esc(", ".join(names_v))}. Each model is dealt '
                     f'one (shuffled once with a fixed seed and spread evenly; see <code>tasks_visual/{tid}/'
@@ -324,13 +324,13 @@ def main():
 
     setups = []
     for m in MODELS:
-        setups.append(f'<tr><th scope="row">{esc(m["name"])}<span class="sub">{esc(CARDS[m["card"]]["pill"])} · by {esc(m.get("submitted_by", "?"))}</span></th>'
+        setups.append(f'<tr{" data-ref=\"1\"" if m["kind"] == "cloud" else ""}><th scope="row">{esc(m["name"])}<span class="sub">{esc(CARDS[m["card"]]["pill"])} · by {esc(m.get("submitted_by", "?"))}</span></th>'
                       f'<td>{esc(m["weights"])}</td><td>{esc(m["context"])}</td>'
                       f'<td>{esc(m["settings"])}</td><td>{esc(m["thinking"])}</td><td>{rich(m["agent"])}</td><td>{rich(m["engine"])}</td>'
                       f'<td>{esc(m.get("measured") or "not comparable (cloud)")}</td></tr>')
 
     shown = [r for r in ranked if r["run"]]
-    head = "".join(f'<th scope="col" class="rot"><span>{esc(r["m"]["name"].replace("Claude ", ""))}</span></th>' for r in shown)
+    head = "".join(f'<th scope="col" class="rot{" cl" if r["m"]["kind"] == "cloud" else ""}"><span>{esc(r["m"]["name"].replace("Claude ", ""))}</span></th>' for r in shown)
     matrix = []
     for tid, desc in TASKS.items():
         tier = "Basic" if tid[0].isdigit() else {"h": "Hard", "t": "Tricky", "x": "Expert"}[tid[0]]
@@ -338,7 +338,7 @@ def main():
         for r in shown:
             ts = r["tasks"].get(tid)
             if not ts:
-                cells.append('<td class="c na">·</td>')
+                cells.append(f'<td class="c na{" cl" if r["m"]["kind"] == "cloud" else ""}">·</td>')
                 continue
             flags = ("T" if any(t["timed_out"] for t in ts) else "") + ("!" if any(t["false_done"] for t in ts) else "")
             ok = sum(t["solved"] and not t["late"] for t in ts)
@@ -359,7 +359,7 @@ def main():
             tip = "; ".join(f'run {i + 1}: score {t["score"]:.2f}, {t["seconds"]:.0f}s' + (", stopped at the limit" if t["timed_out"] else "")
                             + (", said done but wasn't" if t["false_done"] else "") + (", solved after the round's time limit" if t["late"] else "")
                             for i, t in enumerate(ts))
-            cells.append(f'<td class="c {cls}" title="{esc(r["m"]["name"] + ": " + tip)}">{txt}<sup>{flags}</sup></td>')
+            cells.append(f'<td class="c {cls}{" cl" if r["m"]["kind"] == "cloud" else ""}" title="{esc(r["m"]["name"] + ": " + tip)}">{txt}<sup>{flags}</sup></td>')
         matrix.append(f'<tr><th scope="row"><span class="tier">{tier}</span> <code>{esc(tid)}</code><span class="sub">{esc(desc)}</span></th>{"".join(cells)}</tr>')
 
     # memory filter: only tiers that have a local setup get a button (plus "All")
