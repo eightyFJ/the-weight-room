@@ -9,106 +9,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* The Weight Room: black-and-gold gym after hours, with a little neon. One dark theme; tables stay ruled and
-   mono for the figures so the data reads first. */
+   mono for the figures so the data reads first.
+   Order of this sheet: tokens, base, header, section headings, jump links, prose and lists, controls, tables
+   (shared, results, setups, per-task matrix, 3D), legends, cards, gallery, footer, small screens, motion, print. */
+
+/* ---- tokens ---- */
 :root {
-  --bg: #09090b; --panel: #111114; --panel-2: #17171b; --fg: #eeeae0; --muted: #a29d90; --rule: #2a2a31;
+  --bg: #09090b; --panel: #111114; --panel-2: #17171b; --panel-3: #1c1c22;
+  --fg: #eeeae0; --fg-2: #cfcabd; --muted: #a8a396; --rule: #2a2a31; --rule-2: #3a3a44;
   --accent: #f5b800; --accent-soft: #2a2106; --gold-2: #ffd75e;
-  --neon: #ff2fb3; --cloud: #39e1ff; --cloud-soft: #0b2930;
-  --ok: #7ef0a4; --ok-bg: #0f2e1b; --part: #ffd166; --part-bg: #342a0a; --bad: #ff6b93; --bad-bg: #3a0f1f;
+  --neon: #ff4dbd; --cloud: #39e1ff; --cloud-soft: #0b2930;
+  --ok: #7ef0a4; --ok-bg: #0f2e1b; --part: #ffd166; --part-bg: #342a0a; --bad: #ff7a9e; --bad-bg: #3a0f1f;
   --f-head: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --f-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --radius: 8px;
+  --pad: clamp(16px, 3vw, 40px);          /* page side padding */
+  --gap-section: clamp(48px, 6vw, 80px);  /* space between sections */
+  /* Tall tables scroll inside a box this high, so their header row can stay in view.
+     Set to "none" to let every table run at full height again (the header then scrolls away with the page). */
+  --table-max-h: 86vh;
   color-scheme: dark;
 }
-body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--f-body); }
-.wrap { max-width: 1760px; margin: 0 auto; padding-block: 40px 64px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 44px; }
-.prose { max-width: 70ch; }
-h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; }
-h1 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.01em; }
-h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: 12px; }
-h3 { font-size: 1.02rem; font-weight: 600; }
-p { margin: 0 0 10px; }
-.eyebrow { font: 500 0.75rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-.lede { font-size: 1.08rem; color: var(--muted); margin-top: 10px; }
-code { font-family: var(--f-mono); font-size: 0.86em; }
-section { display: grid; gap: 14px; min-width: 0; }
-/* scroll container with edge shadows that appear only when there is more to scroll to */
-.scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px;
-  background:
-    linear-gradient(to right, var(--panel) 30%, transparent) left / 40px 100% no-repeat local,
-    linear-gradient(to left, var(--panel) 30%, transparent) right / 40px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.28), transparent) left / 14px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.28), transparent) right / 14px 100% no-repeat scroll,
-    var(--panel); }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { padding: 9px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
-thead th { font: 500 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap; }
-.results th[scope="row"] { white-space: nowrap; }
-.results td, .results th { padding: 10px 14px; vertical-align: middle; }
-.results thead th.num { text-align: right; }
-.results td.total { background: var(--accent-soft); }
-.results .spec { font-family: var(--f-mono); font-size: 0.74rem; white-space: nowrap; }
-.results thead th.grp { border-left: 1px solid var(--rule); }
-tbody tr:last-child > * { border-bottom: 0; }
-td.num, th.num { text-align: right; white-space: nowrap; font-family: var(--f-mono); font-size: 0.9rem; }
-td.total { font-weight: 600; font-size: 1rem; }
-.of { color: var(--muted); font-weight: 400; font-size: 0.82em; }
-.muted { color: var(--muted); }
-td.bad { color: var(--bad); font-weight: 600; }
-.mname { font-weight: 600; }
-.sub { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
-.pill { display: inline-block; font: 500 0.7rem var(--f-mono); padding: 2px 7px; border-radius: 99px; white-space: nowrap; letter-spacing: 0.02em; }
-.pill.local { background: var(--accent-soft); color: var(--accent); }
-.pill.cloud { background: var(--cloud-soft); color: var(--cloud); }
-.pill.wait { background: var(--part-bg); color: var(--part); }
-.setups td { font-size: 0.88rem; min-width: 180px; }
-.setups th { white-space: nowrap; }
-.recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-.rec { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.rec .use { font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.rec .pick { font: 600 1.15rem var(--f-head); color: var(--accent); }
-.rec p { font-size: 0.92rem; margin: 0; }
-.rec.avoid .pick { color: var(--bad); }
-.matrix th[scope="row"] { min-width: 300px; font-weight: 400; font-size: 0.88rem; }
-.matrix .tier { font: 500 0.66rem var(--f-mono); text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
-.matrix td.c { text-align: center; font: 500 0.85rem var(--f-mono); min-width: 46px; padding: 6px 4px; }
-.matrix td.ok { background: var(--ok-bg); color: var(--ok); }
-.matrix td.part { background: var(--part-bg); color: var(--part); }
-.matrix td.fail { background: var(--bad-bg); color: var(--bad); }
-.matrix td.na { color: var(--muted); }
-.matrix sup { font-size: 0.62rem; margin-left: 1px; }
-.matrix th.rot { height: 150px; vertical-align: bottom; padding: 6px 4px; text-align: center; }
-.matrix th.rot span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-transform: none; font: 500 0.78rem var(--f-body); color: var(--fg); letter-spacing: 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
-.legend b { font-family: var(--f-mono); }
-ul.method { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 80ch; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; min-width: 0; }
-.gallery video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
-.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.gallery figcaption { padding: 10px 12px; font-size: 0.88rem; color: var(--muted); }
-footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 16px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .gallery.gifs,.gallery.videos{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-/* wide tables: the first column stays put while the rest slides; a hint with arrow buttons shows only when the
-   table is wider than the screen */
-.scroll { scrollbar-color: var(--muted) var(--panel); }
-.scroll table th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--panel); }
-.scroll table thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--panel); }
-.scroll.more-left table th[scope="row"], .scroll.more-left table thead th:first-child { box-shadow: 6px 0 8px -4px rgba(0,0,0,.55); }
-.matrix th[scope="row"] { min-width: min(300px, 55vw); }
-.scroll-hint { display: flex; align-items: center; gap: 10px; font: 500 0.78rem var(--f-mono); color: var(--accent); margin-bottom: -6px; }
-.scroll-hint[hidden] { display: none; }
-.scroll-hint button { font: 600 0.9rem var(--f-mono); color: var(--fg); background: var(--accent-soft); border: 1px solid var(--rule);
-  border-radius: 99px; width: 32px; height: 28px; cursor: pointer; }
-.scroll-hint button:disabled { opacity: .35; cursor: default; }
-.scroll-hint .txt { animation: nudge 1.6s ease-in-out 3; }
-@keyframes nudge { 50% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .scroll-hint .txt { animation: none; } }
-/* ---- weight-room look ---- */
+
+/* ---- base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
+  margin: 0; color: var(--fg); font: 16px/1.6 var(--f-body);
   background:
     radial-gradient(1200px 500px at 85% -10%, rgba(255,47,179,.10), transparent 60%),
     radial-gradient(900px 420px at -5% 0%, rgba(57,225,255,.07), transparent 60%),
@@ -116,84 +44,341 @@ body {
     var(--bg);
   background-attachment: fixed;
 }
-a { color: var(--gold-2); text-underline-offset: 3px; }
+.wrap { max-width: 1760px; margin: 0 auto; padding-block: clamp(28px, 4vw, 56px) 64px;
+  padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px));
+  display: grid; gap: var(--gap-section); }
+main.stack { display: grid; gap: var(--gap-section); min-width: 0; }
+section { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 16px; }
+h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; font-weight: 400; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+b, strong { font-weight: 600; }
+code { font-family: var(--f-mono); font-size: 0.86em; background: rgba(255,255,255,.06); border-radius: 4px; padding: 0.08em 0.35em;
+  overflow-wrap: anywhere; }
+a { color: var(--gold-2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--neon); }
-header.prose { max-width: 82ch; }
-.tape { height: 14px; margin-bottom: 22px; border-radius: 2px; max-width: 420px;
+:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; border-radius: 3px; }
+.muted { color: var(--muted); }
+.prose { max-width: 72ch; }
+section > p.prose { margin: 0; }
+
+/* ---- header ---- */
+header.prose { max-width: 84ch; }
+.tape { height: 14px; margin-bottom: 26px; border-radius: 2px; max-width: 420px;
   background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, #111 14px 28px);
   box-shadow: 0 0 18px rgba(245,184,0,.25); }
-h1 { font-size: clamp(3rem, 8vw, 5.6rem); font-weight: 400; line-height: .92; letter-spacing: .02em; color: var(--accent);
+.eyebrow { font: 500 0.78rem/1.5 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--neon); margin-bottom: 10px; }
+h1 { font-size: clamp(3.2rem, 9vw, 6rem); line-height: .92; letter-spacing: .02em; color: var(--accent);
   text-shadow: 0 0 1px var(--gold-2), 0 0 22px rgba(255,47,179,.35), 3px 3px 0 #000; }
 h1 .lift { color: var(--fg); text-shadow: 0 0 18px rgba(57,225,255,.35), 3px 3px 0 #000; }
-.tagline { font: 400 clamp(1.3rem, 2.6vw, 1.9rem)/1.1 var(--f-head); letter-spacing: .04em; color: var(--cloud); margin-top: 10px;
-  text-shadow: 0 0 14px rgba(57,225,255,.35); }
-.eyebrow { color: var(--neon); letter-spacing: .14em; }
-.lede { color: var(--muted); }
-h2 { font-size: 2.1rem; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--fg);
-  display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-h2::before { content: ""; width: 10px; height: 1.1em; background: var(--accent); border-radius: 2px;
+.tagline { font: 400 clamp(1.35rem, 2.6vw, 1.95rem)/1.1 var(--f-head); letter-spacing: .04em; color: var(--cloud); margin: 14px 0 0;
+  text-shadow: 0 0 14px rgba(57,225,255,.35); text-wrap: balance; }
+.lede { font-size: 1.1rem; line-height: 1.65; color: var(--fg-2); margin: 18px 0 0; max-width: 74ch; }
+
+/* ---- section headings: a gold plate, the title, then a rule that runs to the edge ---- */
+h2 { font-size: clamp(1.9rem, 3.2vw, 2.5rem); line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--fg);
+  display: flex; align-items: center; gap: 14px; margin-bottom: 2px; }
+h2::before { content: ""; width: 10px; height: 1.05em; background: var(--accent); border-radius: 2px;
   box-shadow: 0 0 12px rgba(245,184,0,.5); flex: none; }
-h3 { font-size: 1.45rem; font-weight: 400; letter-spacing: .04em; color: var(--gold-2); }
-.scroll { border-color: #34343c; box-shadow: 0 0 0 1px rgba(245,184,0,.06), 0 10px 30px rgba(0,0,0,.45); }
-thead th { background: var(--panel-2); color: var(--gold-2); border-bottom: 2px solid var(--accent); }
-.scroll table thead th:first-child { background: var(--panel-2); }
-.results tbody tr:hover > * { background: #1a1a20; }
-.results td.total { background: linear-gradient(180deg, #33280a, #241c06); color: var(--gold-2); font-size: 1.15rem;
-  box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
-.results td.total .of { color: #b79a4c; }
-.pill { border: 1px solid transparent; }
+h2::after { content: ""; flex: 1; min-width: 24px; height: 1px; background: linear-gradient(to right, var(--rule-2), transparent); }
+h3 { font-size: 1.6rem; line-height: 1.1; letter-spacing: .04em; color: var(--gold-2); margin-top: 22px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+
+/* ---- jump links (built by the script from the section headings, so the words always match) ---- */
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: calc(var(--gap-section) * -0.45); }
+.toc a { font: 500 0.74rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  color: var(--fg-2); background: var(--panel); border: 1px solid var(--rule-2); border-radius: 99px; padding: 9px 14px; }
+.toc a:hover { color: #111; background: var(--accent); border-color: var(--accent); }
+
+/* ---- prose lists ---- */
+ul.method { margin: 0; padding-left: 22px; max-width: 80ch; list-style: square; }
+ul.method li { margin-bottom: 12px; padding-left: 4px; break-inside: avoid; }
+ul.method li:last-child { margin-bottom: 0; }
+ul.method li::marker { color: var(--accent); }
+ul.method li > b:first-child { color: var(--gold-2); }
+@media (min-width: 1180px) {
+  ul.method { columns: 2; column-gap: 56px; max-width: 150ch; }
+}
+
+/* ---- pills and tags ---- */
+.pill { display: inline-block; font: 500 0.72rem/1.4 var(--f-mono); padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+  letter-spacing: 0.02em; border: 1px solid transparent; }
 .pill.local { background: var(--accent-soft); color: var(--accent); border-color: rgba(245,184,0,.35); }
 .pill.cloud { background: var(--cloud-soft); color: var(--cloud); border-color: rgba(57,225,255,.35); }
-.rec { border-top: 3px solid var(--accent); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
-.rec .pick { font: 400 1.6rem var(--f-head); letter-spacing: .03em; color: var(--gold-2); }
-.rec.avoid { border-top-color: var(--bad); }
-.rec .use { color: var(--cloud); }
-.gallery figure { border-color: #34343c; }
-.gallery figure:hover { border-color: var(--neon); box-shadow: 0 0 18px rgba(255,47,179,.25); }
-.scroll-hint { color: var(--cloud); }
-.scroll-hint button { background: var(--accent); color: #111; border-color: var(--accent); }
-footer { border-top: 2px solid var(--accent); }
-:focus-visible { outline-color: var(--neon); }
-/* model column: wraps instead of stretching, so the score sits right next to it; narrower on phones */
-.results th[scope="row"] { white-space: normal; width: 34rem; min-width: min(34rem, 46vw); max-width: min(34rem, 46vw); }
-.results .spec { white-space: normal; }
-.results thead th:first-child { min-width: min(34rem, 46vw); }
-@media (max-width: 700px) {
-  .results td, .results th { padding: 8px 10px; }
-  .results th[scope="row"] .sub:not(.spec) { display: none; }   /* maker line hidden on phones; settings stay */
-  .results .spec { font-size: 0.68rem; }
-  h2 { font-size: 1.8rem; }
-}
-thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em; }
-.results td.within { color: var(--fg); font-weight: 600; }
-.matrix td.late { background: #2a2306; color: var(--gold-2); }
-.runs { display: block; font: 400 0.68rem var(--f-mono); color: var(--muted); margin-top: 2px; }
-/* filters: GPU use and memory tier; cloud rows stay as unranked reference lines */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
-.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border: 1px solid #34343c;
-  border-radius: 99px; background: var(--panel); }
-.seg-lab { font: 500 0.7rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--cloud); padding: 0 8px 0 10px; }
-.seg button { font: 500 0.82rem var(--f-body); color: var(--fg); background: transparent; border: 0; border-radius: 99px;
-  padding: 6px 14px; cursor: pointer; }
-.seg button:hover { background: #1f1f25; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #111; font-weight: 600; }
-.seg select { font: 500 0.82rem var(--f-body); color: var(--fg); background: transparent; border: 0; border-radius: 99px;
-  padding: 6px 12px; cursor: pointer; }
-.seg select:focus-visible { outline: 2px solid var(--accent); }
-.seg select option { background: #16161a; color: var(--fg); }
-.filters.by-model #f-use, .filters.by-model #f-tier { opacity: 0.45; }
-.filter-note { margin: 0; font-size: 0.85rem; color: var(--muted); flex-basis: 100%; }
-.rank { display: inline-block; min-width: 2.2em; font: 600 0.95rem var(--f-mono); color: var(--accent); }
-.rank:empty { display: none; }
-.hw { margin-top: 3px; font-size: 0.76rem; }
-.tag { display: inline-block; font: 500 0.66rem var(--f-mono); padding: 1px 6px; border-radius: 4px; margin-right: 4px;
+.pill.wait { background: var(--part-bg); color: var(--part); border-color: rgba(255,209,102,.35); }
+.tag { display: inline-block; font: 500 0.68rem/1.5 var(--f-mono); padding: 0 6px; border-radius: 4px; margin-right: 4px;
   text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid; }
-.tag.desktop { color: var(--ok); border-color: rgba(126,240,164,.4); }
-.tag.dedicated { color: var(--neon); border-color: rgba(255,47,179,.45); }
-.tag.ref { color: var(--cloud); border-color: rgba(57,225,255,.4); }
-.results tr[data-ref] > * { opacity: .62; }
-.results tr[data-ref]:hover > * { opacity: 1; }
-.results tr.empty td { text-align: center; color: var(--muted); padding: 22px; }
+.tag.desktop { color: var(--ok); border-color: rgba(126,240,164,.45); }
+.tag.dedicated { color: var(--neon); border-color: rgba(255,77,189,.5); }
+.tag.ref { color: var(--cloud); border-color: rgba(57,225,255,.45); }
+
+/* ---- filters: GPU use, memory tier, model; cloud rows stay as unranked reference lines ---- */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--rule-2);
+  border-radius: 12px; background: var(--panel); transition: opacity .15s; }
+.seg-lab { font: 500 0.72rem var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--cloud); padding: 0 8px 0 10px; }
+.seg button, .seg select { font: 500 0.88rem/1.2 var(--f-body); color: var(--fg); background: transparent; border: 1px solid transparent;
+  border-radius: 8px; padding: 8px 14px; min-height: 36px; cursor: pointer; }
+.seg button:hover, .seg select:hover { background: var(--panel-3); border-color: var(--rule-2); }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+.seg select { padding-right: 10px; max-width: 100%; }
+.seg select option { background: #16161a; color: var(--fg); }
+.seg:focus-within { border-color: var(--muted); }
+.filters.by-model #f-use, .filters.by-model #f-tier { opacity: 0.65; }
+.filter-note { margin: 0; font-size: 0.9rem; color: var(--muted); flex-basis: 100%; }
+
+/* ---- wide tables ----
+   The box scrolls both ways: sideways when the table is wider than the page, and up and down when it is taller
+   than --table-max-h. The header row and the first column stay put. A shadow falls beside the first column once
+   the table has slid sideways, and a fade along the bottom edge shows while there are more rows below. */
+.scroll { overflow: auto; max-height: var(--table-max-h); overscroll-behavior-x: contain;
+  border: 1px solid var(--rule-2); border-radius: var(--radius);
+  box-shadow: 0 0 0 1px rgba(245,184,0,.06), 0 10px 30px rgba(0,0,0,.45);
+  scrollbar-color: var(--muted) var(--panel); background: var(--panel); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tbody tr:last-child > * { border-bottom: 0; }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--panel-2); color: var(--gold-2);
+  font: 500 0.72rem/1.35 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  vertical-align: bottom; border-bottom: 2px solid var(--accent); }
+.scroll table thead th:first-child { left: 0; z-index: 4; }
+.scroll table th[scope="row"], .scroll table td.model { position: sticky; left: 0; z-index: 1; background: var(--row-bg, var(--panel)); }
+.scroll.more-left table th[scope="row"], .scroll.more-left table td.model, .scroll.more-left table thead th:first-child {
+  box-shadow: 6px 0 8px -4px rgba(0,0,0,.6); border-right: 1px solid var(--rule-2); }
+td.num, th.num { text-align: right; white-space: nowrap; font-family: var(--f-mono); }
+td.num { font-size: 0.92rem; }
+.of { color: var(--muted); font-weight: 400; font-size: 0.82em; }
+.sub { display: block; color: var(--muted); font-size: 0.84rem; font-weight: 400; line-height: 1.45; }
+.runs { display: block; font: 400 0.72rem/1.3 var(--f-mono); color: var(--muted); margin-top: 2px; }
+td.bad { color: var(--bad); font-weight: 600; }
+.mname { font-weight: 600; }
+.scroll.more-down::after { content: ""; display: block; position: sticky; left: 0; bottom: 0; z-index: 5; height: 36px; margin-top: -36px;
+  pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.85)); }
+/* short screens (a phone on its side): no height cap, the pinned header would leave no room for rows */
+@media (max-height: 560px) { :root { --table-max-h: none; } }
+.scroll-hint { display: flex; align-items: center; gap: 10px; font: 500 0.8rem var(--f-mono); color: var(--cloud); margin-bottom: -8px; }
+.scroll-hint[hidden] { display: none; }
+.scroll-hint button { font: 600 0.95rem var(--f-mono); color: #111; background: var(--accent); border: 1px solid var(--accent);
+  border-radius: 99px; width: 40px; height: 32px; cursor: pointer; flex: none; }
+.scroll-hint button:hover:not(:disabled) { background: var(--gold-2); }
+.scroll-hint button:disabled { opacity: .35; cursor: default; }
+.scroll-hint .txt { animation: nudge 1.6s ease-in-out 3; }
+@keyframes nudge { 50% { transform: translateX(6px); } }
+
+/* ---- results tables (the ranked one and the 3D one share .results) ---- */
+.results tbody tr { --row-bg: var(--panel); }
+.results tbody tr:hover { --row-bg: var(--panel-3); }
+.results tbody td { background: var(--row-bg); }
+.results td, .results th { padding: 12px 14px; }
+.results thead th.num { text-align: right; }
+.results td.model { font-weight: 600; white-space: nowrap; }
+.results:not(.ranked) td:not(.model) { min-width: 14rem; }
+.results tr.empty td { text-align: center; color: var(--muted); padding: 28px; }
+
+/* the ranked table: name, rank and both scores share the first line of each row, so a row reads left to right */
+.ranked thead th { white-space: normal; text-wrap: balance; }
+.ranked thead th.num { min-width: 4.6rem; }
+.ranked thead th:nth-child(2), .ranked thead th:nth-child(3) { min-width: 6.6rem; }
+.ranked thead th:first-child { min-width: min(27rem, 54vw); }
+.ranked th[scope="row"] { font-weight: 400; white-space: normal; width: 27rem; min-width: min(27rem, 54vw); max-width: min(27rem, 54vw); }
+.ranked th[scope="row"], .ranked tbody td { line-height: 1.5rem; }
+.ranked .mname { font-size: 1.04rem; }
+.rank { display: inline-block; min-width: 2.3em; font: 600 0.98rem var(--f-mono); color: var(--accent); }
+.rank:empty { display: none; }
+.ranked .sub { margin-top: 1px; }
+.ranked .spec { font-family: var(--f-mono); font-size: 0.76rem; line-height: 1.5; white-space: normal; margin-top: 4px; }
+.ranked .hw { margin-top: 6px; font-size: 0.8rem; }
+.ranked td.total { font-weight: 600; font-size: 1.2rem; color: var(--gold-2);
+  background: linear-gradient(180deg, #33280a, #241c06);
+  box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+.ranked td.total .of { color: #c2a654; }
+.ranked td.within { color: var(--fg); font-weight: 600; font-size: 1rem; }
+/* at full page width a slightly tighter table shows every column without sideways scrolling */
+@media (min-width: 1700px) {
+  .ranked thead th:first-child, .ranked th[scope="row"] { width: 24rem; min-width: 24rem; max-width: 24rem; }
+  .ranked td, .ranked thead th { padding-inline: 10px; }
+}
+/* cloud rows are a reference, not ranked: greyed with muted colours instead of see-through text, so they stay readable */
+.ranked tr[data-ref] { --row-bg: #0c0c0f; }
+.ranked tr[data-ref] > th, .ranked tr[data-ref] > td, .ranked tr[data-ref] td.within { color: var(--muted); }
+.ranked tr[data-ref] .mname { color: var(--fg-2); }
+.ranked tr[data-ref] td.total { color: #d9bf6a; background: linear-gradient(180deg, #221b08, #191405);
+  box-shadow: inset 2px 0 0 #8a6a05, inset -2px 0 0 #8a6a05; }
+.ranked tr[data-ref] td.bad { color: var(--bad); }
+
+/* ---- exact setups ---- */
+.setups td { font-size: 0.9rem; line-height: 1.5; min-width: 13rem; }
+.setups td:nth-child(3) { min-width: 6rem; }                              /* context: short */
+.setups td:nth-child(5) { min-width: 10rem; }                             /* thinking */
+.setups td:nth-child(6), .setups td:nth-child(7) { min-width: 24rem; }    /* agent, engine: long text, so wider and shorter */
+.setups td:nth-child(8) { min-width: 18rem; }
+.setups th[scope="row"] { white-space: normal; min-width: min(15rem, 40vw); max-width: min(18rem, 40vw); }
+.setups tbody tr:hover > * { --row-bg: var(--panel-3); background: var(--panel-3); }
+
+/* ---- every task, every model ---- */
+.matrix th[scope="row"] { min-width: min(320px, 46vw); max-width: 420px; font-weight: 400; font-size: 0.9rem; padding: 8px 14px; }
+.matrix .tier { font: 500 0.68rem var(--f-mono); text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+.matrix th[scope="row"] code { background: none; padding: 0; color: var(--fg); font-weight: 500; }
+.matrix td.c { text-align: center; vertical-align: middle; font: 500 0.88rem var(--f-mono); min-width: 48px; padding: 6px 4px;
+  border-left: 1px solid var(--bg); border-bottom-color: var(--bg); }
+.matrix td.ok { background: #0c2015; color: #6fdc96; }
+.matrix td.part { background: var(--part-bg); color: var(--part); }
+.matrix td.late { background: #2a2306; color: var(--gold-2); }
+.matrix td.fail { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+.matrix td.na { color: var(--muted); }
+.matrix sup { font-size: 0.64rem; margin-left: 1px; }
+.matrix tbody tr:hover th[scope="row"] { background: var(--panel-3); }
+.matrix tbody tr:hover td.c { filter: brightness(1.25); }
+.matrix tr.tier-start > * { border-top: 2px solid var(--rule-2); }       /* first task of each round */
+.matrix tr.tier-start .tier { color: var(--gold-2); }
+.matrix th.rot { vertical-align: bottom; padding: 10px 4px 8px; text-align: center; }
+.matrix th.rot span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left;
+  white-space: normal; max-height: 10.5rem; line-height: 1.15; text-transform: none; font: 500 0.8rem/1.15 var(--f-body);
+  color: var(--fg); letter-spacing: 0; }
+
+/* ---- legends ---- */
+.legend { font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.legend b { font-family: var(--f-mono); font-weight: 600; color: var(--gold-2); }
+/* results legend: long notes, set in newspaper columns with a rule beside each */
+#results .legend { columns: 3 22rem; column-gap: 32px; max-width: 150ch; }
+#results .legend > span { display: block; break-inside: avoid; padding: 2px 0 2px 12px; margin-bottom: 12px;
+  border-left: 2px solid var(--rule-2); }
+/* per-task legend: short keys, drawn like the cells they explain */
+#tasks .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+#tasks .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+#tasks .legend b { display: inline-block; min-width: 2rem; padding: 2px 7px; text-align: center; border-radius: 4px; flex: none;
+  background: var(--panel-2); border: 1px solid var(--rule-2); color: var(--fg); font-size: 0.84rem; }
+#tasks .legend > span:nth-child(1) b { background: #0c2015; color: #6fdc96; border-color: transparent; }
+#tasks .legend > span:nth-child(4) b { background: #2a2306; color: var(--gold-2); border-color: transparent; }
+#tasks .legend > span:nth-child(5) b { background: var(--part-bg); color: var(--part); border-color: transparent; }
+#tasks .legend sup { font-size: 0.64rem; }
+
+/* ---- "strongest local options" cards ---- */
+.recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.rec { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--rule-2); border-top: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rec .use { font: 500 0.74rem/1.45 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--cloud); }
+.rec .pick { font: 400 1.9rem/1 var(--f-head); letter-spacing: .03em; color: var(--gold-2); padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule); }
+.rec p { font-size: 0.95rem; line-height: 1.55; margin: 2px 0 0; color: var(--fg-2); }
+.rec.avoid { border-top-color: var(--bad); background: linear-gradient(180deg, #1d1317, var(--panel)); }
+.rec.avoid .pick { color: var(--bad); }
+.rec.avoid .use { color: var(--bad); }
+/* five cards: three over two on medium screens rather than four and a stray; five across only on very wide screens */
+@media (min-width: 720px) { .rec .use { min-height: 2.9em; } }   /* keeps the model names on one line across a row */
+@media (min-width: 720px) and (max-width: 1699px) {
+  .recs { grid-template-columns: repeat(6, 1fr); }
+  .rec { grid-column: span 2; }
+  .rec:first-child:nth-last-child(5) ~ .rec:nth-child(n+4) { grid-column: span 3; }
+}
+
+/* ---- 3D gallery ---- */
+.gallery, .gallery.videos, .gallery.gifs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--rule-2); border-radius: var(--radius); overflow: hidden; min-width: 0;
+  transition: border-color .15s, box-shadow .15s; }
+.gallery figure:hover, .gallery figure:focus-within { border-color: var(--neon); box-shadow: 0 0 18px rgba(255,47,179,.25); }
+.gallery video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.gallery figure > a { display: block; position: relative; }
+.gallery figure > a:focus-visible { outline-offset: -3px; }
+/* play badge on stills that link to a video */
+.gallery figure > a::after { content: ""; position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(9,9,11,.78); border: 2px solid var(--accent); }
+.gallery figure > a::before { content: ""; position: absolute; z-index: 1; left: 30px; bottom: 25px;
+  border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--accent); }
+.gallery figure > a:hover::after { background: var(--accent); }
+.gallery figure > a:hover::before { border-left-color: #111; }
+.gallery figcaption { padding: 12px 14px 14px; font-size: 0.9rem; line-height: 1.45; color: var(--muted); }
+.gallery figcaption strong { display: block; color: var(--fg); font-size: 0.98rem; margin-bottom: 2px; }
+.gallery figcaption .sub { font: 400 0.76rem/1.5 var(--f-mono); margin-top: 6px; }
+
+/* ---- footer ---- */
+footer { color: var(--muted); font-size: 0.88rem; border-top: 2px solid var(--accent); padding-top: 18px; }
+
+/* ---- small screens ---- */
+@media (max-width: 700px) {
+  body { font-size: 15.5px; }
+  .tape { max-width: 60%; margin-bottom: 20px; }
+  .lede { font-size: 1.02rem; }
+  .filters { gap: 10px; }
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1 1 auto; }
+  .seg select { flex: 1 1 0; min-width: 0; }
+  .toc { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 6px; scrollbar-width: none; }
+  .toc a { white-space: nowrap; flex: none; }
+  th, td, .results td, .results th { padding: 10px 10px; }
+  .ranked th[scope="row"] .sub:not(.spec):not(.hw) { display: none; }   /* maker line hidden on phones; settings and hardware stay */
+  .ranked .spec { font-size: 0.7rem; }
+  .ranked .hw { font-size: 0.74rem; }
+  .ranked td.total { font-size: 1.1rem; }
+  .matrix th[scope="row"] { font-size: 0.84rem; padding: 8px 10px; }
+  .matrix th.rot span { max-height: 8.5rem; font-size: 0.76rem; }
+  .setups td:nth-child(6), .setups td:nth-child(7) { min-width: 19rem; }
+  .ranked thead th:first-child, .ranked th[scope="row"] { min-width: 50vw; max-width: 50vw; }
+  #results .legend > span { margin-bottom: 10px; }
+  /* the "no setups in this group" message: kept inside the visible part of the table instead of centred across all 14 columns */
+  .results tr.empty td { display: block; width: calc(100vw - 2 * var(--pad) - 2px); text-align: left; padding: 20px 12px; }
+}
+@media (pointer: coarse) {
+  .seg button, .seg select { min-height: 44px; }
+  .scroll-hint button { width: 48px; height: 40px; }
+  .toc a { padding: 13px 16px; }
+}
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .seg button[aria-pressed="true"] { border: 2px solid Highlight; }
+  .ranked td.total { border-inline: 2px solid CanvasText; }
+}
+
+/* ---- print: tables at full height with nothing pinned; colours are left as they are ---- */
+@media print {
+  :root { --table-max-h: none; }
+  .scroll { overflow: visible; box-shadow: none; }
+  thead th, .scroll table th[scope="row"], .scroll table td.model { position: static; }
+  .scroll-hint, .toc { display: none; }
+}
+/* background option A (7 Dec 2026) */
+
+/* ==== background option A: spotlight, weight plate and film grain ====
+   Paste at the end of the template's CSS. No scanlines; a fine grain replaces them. The backdrop sits on its own
+   fixed layer (cheaper on phones than background-attachment: fixed, which iOS ignores anyway). */
+html { background: var(--bg); }
+body { background: none; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(1200px 520px at 88% -12%, rgba(255,47,179,.11), transparent 62%),
+    radial-gradient(900px 440px at -6% -4%, rgba(57,225,255,.08), transparent 62%),
+    radial-gradient(1400px 700px at 50% 115%, rgba(245,184,0,.05), transparent 60%),
+    var(--bg); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px; }
+/* hero: a weight plate, drawn in rings, sits in the empty right half behind the title */
+.wrap { position: relative; }
+.wrap::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -90px; right: max(0px, var(--pad) - 20px);
+  width: min(640px, 62vw); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, var(--bg) 0 10%, rgba(245,184,0,.14) 10% 10.8%, rgba(245,184,0,.06) 10.8% 24%, rgba(245,184,0,.12) 24% 24.7%, transparent 24.7%),
+    repeating-radial-gradient(circle closest-side, transparent 0 13px, rgba(245,184,0,.04) 13px 14px),
+    radial-gradient(circle closest-side, rgba(245,184,0,.025) 0 80%, rgba(245,184,0,.11) 80% 80.6%, rgba(245,184,0,.06) 80.6% 99%, rgba(245,184,0,.14) 99% 100%);
+  -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 85%); mask-image: linear-gradient(200deg, #000 30%, transparent 85%); }
+/* soft glow behind each section heading, gold and cyan in turn */
+section { position: relative; }
+section::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -70px; left: -60px; width: min(560px, 90vw); height: 190px;
+  background: radial-gradient(closest-side, rgba(245,184,0,.10), transparent); }
+section:nth-of-type(even)::before { background: radial-gradient(closest-side, rgba(57,225,255,.08), transparent); }
+/* a warm spotlight behind the title and tagline, at every width; it starts below the small pink eyebrow line */
+.wrap::after { content: ""; position: absolute; z-index: -1; pointer-events: none; top: 100px; left: -80px; width: min(760px, 120vw); height: 380px;
+  background: radial-gradient(closest-side, rgba(245,184,0,.085), transparent); }
+/* below 1280 px the plate would sit behind the title block, so it is left out */
+@media (max-width: 1279px) { .wrap::before { display: none; } }
+@media print { body::before, body::after, .wrap::before, .wrap::after, section::before { display: none; } }
 </style>
 
 <div class="wrap">
@@ -205,7 +390,8 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   <p class="lede">Which models actually get jobs done when given a terminal and a folder of files? 43 practical tasks in four rounds (fixing bugs, building features from a spec, cleaning data, organising files, reading documents), each checked automatically against hidden tests. Local models run on people's own hardware, filed by card; the first set ran on one RTX 3090 24GB. Claude models ran in the cloud for comparison. Anyone can add results for another card or setup: see CONTRIBUTING.md in the repo.</p>
 </header>
 
-<section>
+<main class="stack">
+<section id="results">
   <h2>Results</h2>
   <div class="filters">
     <div class="seg" role="group" aria-label="How the GPU is used" id="f-use">
@@ -225,7 +411,7 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
     <p class="filter-note" id="f-note" aria-live="polite"></p>
   </div>
   <div class="scroll">
-  <table class="results">
+  <table class="results ranked">
     <thead><tr>
       <th scope="col">Model and setup</th><th scope="col" class="num" title="Every task solved, with only a 2-hour safety cap per task">Score · no limit</th><th scope="col" class="num" title="Only tasks solved within the round's time limit (10 or 15 minutes)">Within time limit</th><th scope="col">Where</th>
       <th scope="col" class="num">Basic</th><th scope="col" class="num">Hard</th><th scope="col" class="num">Tricky</th>
@@ -254,7 +440,7 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </div>
 </section>
 
-<section>
+<section id="picks">
   <h2>Strongest local options by use</h2>
   <p class="prose muted">From the RTX 3090 24GB results only (agentic coding, data and file work). It says nothing about chat, writing style, vision or long-document reading, and one attempt per task per run means a one- or two-task gap is within noise. Numbers below are from each setup's no-limit run; the table above averages a setup's runs.</p>
   <div class="recs">
@@ -271,19 +457,17 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </div>
 </section>
 
-<section>
+<section id="bonsai">
   <h2>Bonsai 2.5 27B: four settings</h2>
-  <p class="prose">Bonsai was tested in four separate setups to see what its settings change. Everything else (tasks, agent, time limits, checkers) was the same. Each setup appears as its own row in the tables above. One attempt per task per run, so a one- or two-task difference is within noise.</p>
+  <p class="prose">Bonsai has four rows in the results table: the same model, tasks and agent, with only context size, reasoning effort or the drafter changed. Neither the full 262K context nor xhigh effort raised its score, so 98K at medium effort is the setting to use.</p>
   <ul class="method">
-    <li><b>98K: 98,304 context, drafter on, effort medium.</b> The standard local setup: 36 of 43 in the timed run, 38 in its no-limit run (34 within the time limit).</li>
-    <li><b>262K: the full 262,144 context, everything else the same as 98K.</b> 35 of 43: +1 on hard, −1 on tricky, −1 on expert (it had 36 until it failed h1-ledger in the rerun on that task's fixed wording); 34 in its no-limit run. The bigger window fit (memory ~19 GB) and changed nothing beyond noise; its speed (74–76 tok/s) comes from a separate speed test, so it isn't directly comparable with the 98K setup's ~89. Its Orbital Dock scene in the retired first 3D round broke on a code error.</li>
-    <li><b>262K, xhigh, drafter off: 34 of 43</b> (35 until the 2 Dec h4 rescore). Set up by mistake with two changes at once: the higher effort (the model's own default, which makes it think longer before each step) and the drafter off. The drafter does not change what the model writes, only how fast (about 69 tok/s instead of 74–76 here), but with fixed time limits a slower model can time out on tasks it would finish. So this setup measures the two together, and most of its expert misses were timeouts.</li>
-    <li><b>262K, xhigh: 35 of 43.</b> The proper test of effort, with the drafter on, so effort is the only change from 262K. Thinking longer did not help: 35, the same as at medium, and the same expert tasks still ran out of time. Both of its scenes in the retired first 3D round rendered (Orbital Dock missed one check: it left a stray file).</li>
-    <li><b>Checked, not assumed:</b> Hermes sends <code>reasoning_effort</code> with every request, and llama.cpp passes it to Bonsai's chat template. "Medium" really was medium in the 98K and 262K setups.</li>
+    <li><b>Context, 98K to 262K:</b> no gain. Timed runs: 36 of 43 at 98K, 35 at 262K (within noise). No-limit runs: 38 at 98K, 34 at 262K. The full window fits on the card. The 262K speed (74–76 tok/s) is from a separate speed test, so it isn't directly comparable with the 98K setup's ~89.</li>
+    <li><b>Effort, medium to xhigh (at 262K, timed runs):</b> 35 of 43 both times, and the same expert tasks still ran out of time. The fourth row (262K, xhigh, drafter off: 34 of 43, about 69 tok/s) changes two settings at once; see Known gaps.</li>
+    <li><b>Effort setting checked:</b> Hermes sends <code>reasoning_effort</code> with every request, and llama.cpp passes it to Bonsai's chat template, so medium really was medium and xhigh really was xhigh.</li>
   </ul>
 </section>
 
-<section>
+<section id="gaps">
   <h2>Known gaps</h2>
   <p class="prose">What these results do not cover yet, or cover unevenly. Kept up to date as items are fixed.</p>
   <ul class="method">
@@ -298,7 +482,7 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </ul>
 </section>
 
-<section>
+<section id="method">
   <h2>How it was tested</h2>
   <ul class="method">
     <li><b>Tasks.</b> 43 tasks in four rounds: 12 basic, 7 hard, 8 tricky and 16 expert. The tricky round sets traps such as comments that forbid an easy fix, mixed time zones, exact money rounding. Every task is a small folder of real files plus a plain-English request; the full list is in the per-task table below.</li>
@@ -317,7 +501,7 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </ul>
 </section>
 
-<section>
+<section id="setups">
   <h2>Exact setups</h2>
   <div class="scroll">
   <table class="setups">
@@ -329,7 +513,7 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </div>
 </section>
 
-<section>
+<section id="tasks">
   <h2>Every task, every model</h2>
   <div class="legend"><span><b>✓</b> solved</span><span><b>number</b> % of checks passed</span><span><b>T</b> stopped at the time limit (or the 2-hour cap)</span><span><b>✓<sup>L</sup></b> solved, but after the round’s time limit</span><span><b>1/2</b> solved within the limit in 1 of 2 runs (setups with several runs; hover for each run)</span><span><b>!</b> claimed done but wasn’t</span><span><b>·</b> not run yet</span></div>
   <div class="scroll">
@@ -342,13 +526,14 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   </div>
 </section>
 
-<section>
+<section id="scenes">
   <h2>3D scene round</h2>
   <p class="prose">The round we care most about. Each model gets <b>2 hours per scene</b> to build a floating 3D diorama in one <code>scene.html</code>, with a pinned copy of Three.js (r170) supplied offline and no model, texture or font files: everything is made in code. The goal is the most realism and beauty it can reach in a set art style, and each scene tells a story in two layers: the world shows what happened there, and the characters act out a little story across a 90-second day-night cycle that loops.</p>
   <p class="prose">Two worlds, each with one art style and one universe, and a pool of eight scenes of the same structure and difficulty. Each model is dealt one scene from each world, so every video tells its own small story of that universe. <b>After the War</b>: the countryside a generation after a war of giant machines; a fallen war machine is overgrown, people have made a life around it, and over one day a few of them build something from its parts. Drawn like a 3D scan: dense coloured points, crumbling edges, a dithered low-resolution pixel finish and moody light. <b>The Breakers</b>: the battlefields where the great fleets died, now worked by salvage crews; each scene is a different wreck, where routine work turns into an accident and a rescue, and the night shift finds something left behind. Painterly, cinematic science fiction: a teal and amber nebula sky, huge hulls covered in fine detail, tiny ships for scale.</p>
   <p class="prose muted">The automatic checks are only a technical gate (the page loads with no errors, draws something, moves, opens at any point of its cycle with night darker than day, uses only the supplied library, leaves no stray files); they say nothing about how good a scene looks. Judge that from the videos, on YouTube (click a picture): each one is a full 90-second cycle, the whole story, recorded in 1080p straight from the browser. Models that say they are done early are sent back to keep improving until under 10 minutes remain. The first 3D round (Neon District and Orbital Dock, 30 minutes per scene) was retired on 2 December 2026; its results stay in the repository under <code>results/_retired_3d_v1/</code>.</p>
   {{SCENES}}
 </section>
+</main>
 
 <footer>Results are rebuilt from the raw run records after each round.</footer>
 </div>
@@ -398,8 +583,15 @@ thead th.num, thead th { font: 500 0.7rem var(--f-mono); letter-spacing: 0.06em;
   sel.addEventListener("change", function () { state.model = sel.value; apply(); });
   apply();
 })();
+var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll(".scroll").forEach(function (box) {
   box.tabIndex = 0;   // arrow keys scroll it once focused
+  var sec = box.closest("section"), h = sec && sec.querySelector("h2");
+  if (h) {            // name the scrollable region after its section heading for screen readers
+    if (!h.id) h.id = (sec.id || "sec") + "-h";
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-labelledby", h.id);
+  }
   var hint = document.createElement("div");
   hint.className = "scroll-hint";
   hint.innerHTML = '<button type="button" aria-label="Scroll table left">&larr;</button>' +
@@ -413,13 +605,38 @@ document.querySelectorAll(".scroll").forEach(function (box) {
     left.disabled = box.scrollLeft <= 2;
     right.disabled = box.scrollLeft >= max - 2;
     box.classList.toggle("more-left", box.scrollLeft > 2);
+    box.classList.toggle("more-down", box.scrollTop < box.scrollHeight - box.clientHeight - 2);
   }
-  function step(dir) { box.scrollBy({ left: dir * box.clientWidth * 0.7, behavior: "smooth" }); }
+  function step(dir) { box.scrollBy({ left: dir * box.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" }); }
   left.addEventListener("click", function () { step(-1); });
   right.addEventListener("click", function () { step(1); });
   box.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   update();
 });
+(function () {
+  // Per-task table: mark the first task of each round (Basic, Hard, Tricky, Expert) so the rounds read as groups
+  var last = null;
+  document.querySelectorAll("table.matrix tbody tr").forEach(function (tr) {
+    var t = tr.querySelector(".tier"), name = t && t.textContent;
+    if (name && name !== last && last !== null) tr.classList.add("tier-start");
+    if (name) last = name;
+  });
+  // Jump links under the header, built from the section headings so their words never drift from the headings
+  var secs = document.querySelectorAll("main > section[id]");
+  if (secs.length < 2) return;
+  var nav = document.createElement("nav");
+  nav.className = "toc";
+  secs.forEach(function (s) {
+    var h = s.querySelector("h2");
+    if (!h) return;
+    var a = document.createElement("a");
+    a.href = "#" + s.id;
+    a.textContent = h.textContent;
+    nav.appendChild(a);
+  });
+  var main = document.querySelector("main");
+  main.parentNode.insertBefore(nav, main);
+})();
 </script>
 </html>
