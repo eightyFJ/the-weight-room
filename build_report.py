@@ -303,7 +303,7 @@ def main():
             fv = free_vram(r)
             attrs = f' data-tier="{mem_tier(gb)[1]}" data-use="{use}"' + fam
             hw = (f'<span class="sub hw"><span class="tag {use}">{"Desktop GPU" if use == "desktop" else "Dedicated GPU"}</span> '
-                  f'{num(gb)} GB card · ' + (f'{fv:.1f} GB free at start' if fv else 'free memory not measured') + '</span>')
+                  f'{num(gb)} GB {"unified memory" if m["card"].startswith("apple-") else "card"} · ' + (f'{fv:.1f} GB free at start' if fv else 'free memory not measured') + '</span>')
             rank = '<span class="rank"></span>'
         else:
             attrs, hw, rank = ' data-ref="1"' + fam, '<span class="sub hw"><span class="tag ref">Reference</span> not ranked</span>', ""
