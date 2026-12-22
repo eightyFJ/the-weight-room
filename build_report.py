@@ -168,15 +168,20 @@ def num(v):
     return f"{v:.0f}" if abs(v - round(v)) < 0.05 else f"{v:.1f}"
 
 
-def cell_round(entries):
-    """Round cell: tasks solved within the time limit, averaged over the setup's runs."""
+def cell_round(entries, runs):
+    """Round cell. Adds up to the row's main score: tasks solved with no limit, averaged over the no-limit runs, with
+    the same runs' within-limit count underneath when it differs. Timed-only rows: within limit."""
     got = [(j, tot, w) for j, tot, w in [(e[1], e[2], e[3]) for e in entries] if j]
     if not got:
         return '<td class="num muted">not run</td>'
     total = got[0][1]
     if any(j["tasks_run"] < tot for j, tot, _ in got):
         return f'<td class="num">{num(mean([w for _, _, w in got]))}<span class="of">/{min(j["tasks_run"] for j, _, _ in got)} so far</span></td>'
-    return f'<td class="num">{num(mean([w for _, _, w in got]))}<span class="of">/{total}</span></td>'
+    use = [e for e, x in zip(entries, runs) if x["untimed"] and e[1]]
+    within = num(mean([e[3] for e in use] or [w for _, _, w in got]))
+    main = num(mean([e[1]["solved"] for e in use])) if use else within
+    late = f'<span class="runs">{within} in time</span>' if main != within else ""
+    return f'<td class="num">{main}<span class="of">/{total}</span>{late}</td>'
 
 
 SCENES = [(p.name, (p / "title.txt").read_text(encoding="utf-8").strip())
@@ -314,7 +319,7 @@ def main():
             f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span>{hw}</th>'
             f'<td class="num total">{total}</td><td class="num within">{within}</td>'
             f'<td><span class="pill {m["kind"]}">{esc(CARDS[m["card"]]["pill"])}</span></td>'
-            + "".join(cell_round(entries) for _, entries in r["rounds"])
+            + "".join(cell_round(entries, r["runs"]) for _, entries in r["rounds"])
             + f'<td class="num">{avg}</td>'
             f'<td class="num {"bad" if r["fd"] >= 4 else ""}">{num(r["fd"]) if ran else ""}</td>'
             f'<td class="num">{tos}</td>'
