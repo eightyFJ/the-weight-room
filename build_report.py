@@ -316,7 +316,7 @@ def main():
             f'<tr class="{m["kind"]}"{attrs}><th scope="row">{rank}<span class="mname" title="{esc(m["name"])}">{esc(family(m))}</span> {status}'
             f'<span class="sub">{esc(m["maker"])}</span>'
             f'<span class="sub spec">{esc(m["spec"])} · {esc(m["context"])} context · thinking {esc(m["thinking"].replace(" · ", ", "))} · '
-            f'{"Hermes, no skills" if m["kind"]=="local" else "Claude Code, skills off"}</span>{hw}</th>'
+            f'{("OpenCode, skills off" if m["agent"].startswith("OpenCode") else "Hermes, no skills") if m["kind"]=="local" else "Claude Code, skills off"}</span>{hw}</th>'
             f'<td class="num total">{total}</td><td class="num within">{within}</td>'
             f'<td><span class="pill {m["kind"]}">{esc(CARDS[m["card"]]["pill"])}</span></td>'
             + "".join(cell_round(entries, r["runs"]) for _, entries in r["rounds"])
