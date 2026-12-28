@@ -206,6 +206,25 @@ td.bad { color: var(--bad); font-weight: 600; }
   box-shadow: inset 2px 0 0 #8a6a05, inset -2px 0 0 #8a6a05; }
 .ranked tr[data-ref] td.bad { color: var(--bad); }
 
+/* ---- Standard | Advanced switch ---- */
+#results.show-adv #f-use, #results.show-adv #f-tier, #results.show-adv #f-model-wrap, #results.show-adv #f-note, #results.show-adv .std { display: none; }
+.std, .adv { display: grid; gap: 18px; min-width: 0; }
+.std > * { min-width: 0; }
+.adv[hidden] { display: none; }
+.adv > * { min-width: 0; margin-block: 0; }
+.advanced sup { line-height: 0; font-size: 0.7em; }
+.adv-badge { font: 500 0.7rem/1.3 var(--f-mono); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 99px; padding: 2px 8px; cursor: pointer; vertical-align: 2px; }
+.adv-badge:hover { background: var(--accent); color: #111; }
+.ranked.advanced thead th:nth-child(3) { min-width: 4.6rem; }
+.ranked.advanced thead th:first-child, .ranked.advanced th[scope="row"] { width: auto; min-width: min(15rem, 46vw); max-width: min(27rem, 54vw); }
+
+/* ---- strongest models for your card ---- */
+.card-block { display: grid; gap: 18px; min-width: 0; }
+.card-block[hidden] { display: none; }
+.card-block > * { min-width: 0; margin: 0; }
+.skills td.best { color: var(--gold-2); font-weight: 600; background: #1f1906; }
+.ranked.skills thead th:nth-child(3) { min-width: 4.6rem; }
+
 /* ---- exact setups ---- */
 .setups td { font-size: 0.9rem; line-height: 1.5; min-width: 13rem; }
 .setups td:nth-child(3) { min-width: 6rem; }                              /* context: short */
@@ -396,6 +415,7 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
 <section id="results">
   <h2>Results</h2>
   <div class="filters">
+    {{ADVSWITCH}}
     <div class="seg" role="group" aria-label="How the GPU is used" id="f-use">
       <span class="seg-lab">GPU</span>
       <button type="button" data-use="desktop" aria-pressed="true" title="The GPU also runs the screen and desktop apps: the everyday single-PC setup">Desktop GPU</button>
@@ -417,6 +437,7 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
     </label>
     <p class="filter-note" id="f-note" aria-live="polite"></p>
   </div>
+  <div class="std">
   <div class="scroll">
   <table class="results ranked">
     <thead><tr>
@@ -445,6 +466,8 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
     <span><b>≥</b> on output tokens: some tasks were stopped at the time limit before reporting usage (Claude Code only reports it at the end), so the total is a lower bound</span>
     <span><b>Decode tok/s</b> generation speed for each setup, from the bench's own server logs or a speed test on the same server (the setup's details say which); cloud speed not comparable</span>
   </div>
+  </div>
+  {{ADVANCED}}
 </section>
 
 <section id="picks">
@@ -565,7 +588,7 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
         return;
       }
       if (tr.dataset.ref) { tr.hidden = noCloud; return; }
-      var show = (state.use === "all" || tr.dataset.use === state.use) && (state.tier === "all" || tr.dataset.tier === state.tier);
+      var show = (state.use === "all" || tr.dataset.use === state.use) && (state.tier === "all" || (tr.dataset.need ? +state.tier >= 32 || +tr.dataset.need <= +state.tier : tr.dataset.tier === state.tier));
       tr.hidden = !show;
       if (show) tr.querySelector(".rank").textContent = "#" + (++n);
     });
@@ -629,6 +652,50 @@ document.querySelectorAll(".scroll").forEach(function (box) {
   window.addEventListener("resize", update);
   update();
 });
+(function () {
+  // Standard | Advanced switch: two separate tables, one shown at a time
+  var group = document.getElementById("f-view"), sec = document.getElementById("results"), adv = document.getElementById("adv");
+  if (!group || !adv) return;
+  var note = document.getElementById("adv-note"), rows = [].slice.call(adv.querySelectorAll("tbody tr"));
+  function count() {
+    var off = document.documentElement.classList.contains("no-cloud");
+    var n = rows.filter(function (r) { return !(off && r.classList.contains("cl")); }).length;
+    note.textContent = n + (n === 1 ? " setup" : " setups") + " tested so far" + (off ? " (cloud models are hidden)." : ". Not every model takes this round.");
+  }
+  function show(view) {
+    var on = view === "advanced";
+    sec.classList.toggle("show-adv", on);
+    adv.hidden = !on;
+    group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === view)); });
+    count();
+    window.dispatchEvent(new Event("resize"));   // the slide-sideways hints measure their table once it is visible
+  }
+  group.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.view); });
+  document.getElementById("f-cloud").addEventListener("click", count);
+  sec.addEventListener("click", function (e) {
+    if (!e.target.closest(".adv-badge")) return;
+    show("advanced");
+    group.scrollIntoView({ block: "center" });
+    group.querySelector('[data-view="advanced"]').focus({ preventScroll: true });
+  });
+  if (location.hash === "#advanced") show("advanced");
+  else count();
+})();
+(function () {
+  // "Your card": the results table and the strongest-models section follow the same choice
+  var top = document.getElementById("f-tier"), mine = document.getElementById("p-tier");
+  if (!top || !mine) return;
+  function show(gb) {
+    document.querySelectorAll(".card-block").forEach(function (b) { b.hidden = b.dataset.card !== gb; });
+    mine.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tier === gb)); });
+    window.dispatchEvent(new Event("resize"));
+  }
+  mine.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { show(b.dataset.tier); top.querySelector('[data-tier="' + b.dataset.tier + '"]').click(); }
+  });
+  top.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.tier !== "all") show(b.dataset.tier); });
+})();
 (function () {
   // Per-task table: mark the first task of each round (Basic, Hard, Tricky, Expert) so the rounds read as groups
   var last = null;
