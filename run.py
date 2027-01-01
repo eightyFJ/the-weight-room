@@ -207,7 +207,7 @@ def run_task(tid, args):
     else:
         cmd = ["hermes", "chat", "--query-file", str(base / "prompt.txt"), "--oneshot", "--format", "stream-json",
                "--in", str(work), "-m", args.model, "-t", TOOLSETS + ",vision",
-               "--max-turns", "80"]
+               "--max-turns", "1000"]
         if args.base_url:
             cmd += ["--provider", "custom", "--base-url", args.base_url]
         if args.visual:
