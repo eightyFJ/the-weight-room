@@ -130,6 +130,9 @@ usual single-PC setup, and the page's default view), or `"dedicated"` if nothing
 screen on another GPU). A dedicated card has a little more free memory, which can fit a bigger quant or more
 context, so the two are shown separately.
 
+`weights` for a cloud model (`"kind": "cloud"`): if its weights can be downloaded, include the words "open weights". The page then
+outlines it in the charts, tags it in the tables and keeps it under Show: Open weights.
+
 `setups/card_fit.json` is optional: add your setup's key with the graphics memory in GB that the loaded setup uses, without the
 desktop, if it would fit a smaller card than yours. Say in the pull request how you measured it.
 

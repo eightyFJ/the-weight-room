@@ -105,6 +105,8 @@ ul.method li > b:first-child { color: var(--gold-2); }
   letter-spacing: 0.02em; border: 1px solid transparent; }
 .pill.local { background: var(--accent-soft); color: var(--accent); border-color: rgba(245,184,0,.35); }
 .pill.cloud { background: var(--cloud-soft); color: var(--cloud); border-color: rgba(57,225,255,.35); }
+.pill.open { background: transparent; color: var(--cloud); border-color: var(--cloud); }
+.pill + .pill.open { margin-left: 5px; }
 .pill.wait { background: var(--part-bg); color: var(--part); border-color: rgba(255,209,102,.35); }
 .tag { display: inline-block; font: 500 0.68rem/1.5 var(--f-mono); padding: 0 6px; border-radius: 4px; margin-right: 4px;
   text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid; }
@@ -338,7 +340,7 @@ td.bad { color: var(--bad); font-weight: 600; }
 footer { color: var(--muted); font-size: 0.88rem; border-top: 2px solid var(--accent); padding-top: 18px; }
 
 /* ---- charts above the results table: drawn from the table's own rows, so they follow the same switches ----
-   gold = local, cyan = cloud, in steps checked for colour-blind readers; the darker step is the first three rounds */
+   gold = local, cyan = cloud (outlined when the weights are open), in steps checked for colour-blind readers; the darker step is the first three rounds */
 :root { --c-local: #c79300; --c-local-2: #7d5f0a; --c-cloud: #1fa3bd; --c-cloud-2: #17616f; }
 .charts { display: grid; gap: 18px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .charts[hidden] { display: none; }
@@ -351,6 +353,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 2px solid var(--ac
 .keys span { display: inline-flex; align-items: center; gap: 7px; }
 .keys i { width: 12px; height: 12px; border-radius: 3px; flex: none; background: var(--k); forced-color-adjust: none; }
 .keys i.dot { border-radius: 50%; }
+.keys i.open { background: transparent; border: 2px solid var(--k); }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .bars li { display: grid; grid-template-columns: minmax(6.5rem, min(34%, 13.5rem)) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 26px;
   padding: 2px 4px; border-radius: 4px; }
@@ -359,6 +362,7 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 2px solid var(--ac
 .bars .bar { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .bars .bar i { height: 16px; flex: none; forced-color-adjust: none; }
 .bars .bar i:last-of-type { border-radius: 0 4px 4px 0; }
+.bars .bar i.open { box-sizing: border-box; background: transparent; border: 2px solid var(--k); }
 .bars .bar b { font: 600 0.86rem/1 var(--f-mono); margin-left: 6px; color: var(--fg); font-variant-numeric: tabular-nums; }
 .plot { position: relative; flex: 1; min-height: 420px; }
 .plot svg { position: absolute; inset: 0; display: block; }
@@ -367,6 +371,8 @@ footer { color: var(--muted); font-size: 0.88rem; border-top: 2px solid var(--ac
 .plot text { font: 400 12px var(--f-body); fill: var(--muted); }
 .plot text.name { fill: var(--fg-2); }
 .plot .dot { stroke: var(--panel); stroke-width: 2; forced-color-adjust: none; }
+.plot .ring { fill: none; stroke: var(--c-cloud); stroke-width: 2.5; forced-color-adjust: none; }
+.plot .dot.open { fill: var(--panel); }
 .plot g[tabindex] { outline: none; }
 .plot g:hover .dot, .plot g:focus-visible .dot { stroke: var(--fg); }
 .tip { position: fixed; z-index: 20; left: 0; top: 0; max-width: min(300px, calc(100vw - 16px)); padding: 9px 12px; pointer-events: none;
@@ -461,8 +467,8 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
 /* below 1280 px the plate would sit behind the title block, so it is left out */
 @media (max-width: 1279px) { .wrap::before { display: none; } }
 @media print { body::before, body::after, .wrap::before, .wrap::after, section::before { display: none; } }
-/* "Open weights only": hide cloud rows and per-task columns everywhere */
-.no-cloud tr[data-ref], .no-cloud .cl { display: none; }
+/* Show filter: "Local only" hides every cloud row and per-task column, "Open weights" only the closed ones */
+.no-cloud tr[data-ref], .no-cloud .cl, .no-closed tr[data-ref]:not([data-open]), .no-closed .cl:not(.ow) { display: none; }
 </style>
 
 <div class="wrap">
@@ -489,10 +495,11 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
       <span class="seg-lab">Memory</span>
       {{TIERS}}
     </div>
-    <div class="seg" role="group" aria-label="Cloud reference rows" id="f-cloud">
+    <div class="seg" role="group" aria-label="Which models to show" id="f-cloud">
       <span class="seg-lab">Show</span>
-      <button type="button" data-cloud="show" aria-pressed="true">With cloud</button>
-      <button type="button" data-cloud="hide" aria-pressed="false" title="Hide the cloud rows and columns in every table">Open weights only</button>
+      <button type="button" data-cloud="show" aria-pressed="true" title="Local and cloud models">All</button>
+      <button type="button" data-cloud="open" aria-pressed="false" title="Models whose weights you can download, run locally or in the cloud">Open weights</button>
+      <button type="button" data-cloud="local" aria-pressed="false" title="Hide the cloud rows and columns in every table">Local only</button>
     </div>
     <label class="seg" id="f-model-wrap">
       <span class="seg-lab">Model</span>
@@ -637,6 +644,8 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
 <footer>Results are rebuilt from the raw run records after each round.</footer>
 </div>
 <script>
+// does the Show filter hide this cloud row?
+function cloudHidden(r) { var c = document.documentElement.classList; return c.contains("no-cloud") || (c.contains("no-closed") && !r.dataset.open); }
 (function () {
   // Results filters: rows stay in score order; local rows are ranked within what is shown, cloud rows are reference only
   var tbody = document.querySelector("table.results tbody"), rows = [].slice.call(tbody.rows);
@@ -646,17 +655,18 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
   empty.className = "empty";
   empty.innerHTML = '<td colspan="14">No setups in this group yet. Run the bench on yours and add it: see CONTRIBUTING.md in the repo.</td>';
   function apply() {
-    var n = 0, refs = 0, byModel = state.model !== "all", noCloud = state.cloud === "hide";
-    document.documentElement.classList.toggle("no-cloud", noCloud);
+    var n = 0, refs = 0, byModel = state.model !== "all";
+    document.documentElement.classList.toggle("no-cloud", state.cloud === "local");
+    document.documentElement.classList.toggle("no-closed", state.cloud === "open");
     filters.classList.toggle("by-model", byModel);
     rows.forEach(function (tr) {
       if (byModel) {          // one model: every setup of it, whatever the GPU and memory filters say
-        tr.hidden = tr.dataset.model !== state.model || (noCloud && !!tr.dataset.ref);
+        tr.hidden = tr.dataset.model !== state.model || (!!tr.dataset.ref && cloudHidden(tr));
         if (!tr.hidden && tr.dataset.ref) refs++;
         if (!tr.hidden && !tr.dataset.ref) tr.querySelector(".rank").textContent = "#" + (++n);
         return;
       }
-      if (tr.dataset.ref) { tr.hidden = noCloud; return; }
+      if (tr.dataset.ref) { tr.hidden = cloudHidden(tr); return; }
       var show = (state.use === "all" || tr.dataset.use === state.use) && (state.tier === "all" || (tr.dataset.need ? +state.tier >= 32 || +tr.dataset.need <= +state.tier : tr.dataset.tier === state.tier));
       tr.hidden = !show;
       if (show) tr.querySelector(".rank").textContent = "#" + (++n);
@@ -664,8 +674,8 @@ section:nth-of-type(even)::before { background: radial-gradient(closest-side, rg
     if (n || refs) { if (empty.parentNode) empty.remove(); } else { tbody.insertBefore(empty, tbody.firstChild); }
     note.textContent = byModel
       ? (n ? n + (n === 1 ? " setup" : " setups") + " of " + state.model + ", ranked among themselves (the GPU and memory filters are ignored while a model is picked)."
-           : state.model + (noCloud ? " is a cloud model, hidden by Open weights only." : " is a cloud model: shown as a reference, not ranked."))
-      : n + (n === 1 ? " local setup" : " local setups") + " shown, ranked among themselves. " + (noCloud ? "Cloud models are hidden." : "Cloud models are shown greyed as a reference and not ranked.");
+           : state.model + (!refs ? state.cloud === "open" ? " is a cloud model without open weights, hidden by Open weights." : " is a cloud model, hidden by Local only." : " is a cloud model: shown as a reference, not ranked."))
+      : n + (n === 1 ? " local setup" : " local setups") + " shown, ranked among themselves. " + (state.cloud === "local" ? "Cloud models are hidden." : state.cloud === "open" ? "Cloud models with open weights are shown greyed as a reference and not ranked; the other cloud models are hidden." : "Cloud models are shown greyed as a reference and not ranked.");
     document.dispatchEvent(new Event("results-changed"));   // the charts redraw from the rows that are left
   }
   function wire(id, key) {
@@ -728,9 +738,8 @@ document.querySelectorAll(".scroll").forEach(function (box) {
   if (!group || !adv) return;
   var note = document.getElementById("adv-note"), rows = [].slice.call(adv.querySelectorAll("tbody tr"));
   function count() {
-    var off = document.documentElement.classList.contains("no-cloud");
-    var n = rows.filter(function (r) { return !(off && r.classList.contains("cl")); }).length;
-    note.textContent = n + (n === 1 ? " setup" : " setups") + " tested so far" + (off ? " (cloud models are hidden)." : ". Not every model takes this round.");
+    var c = document.documentElement.classList, n = rows.filter(function (r) { return !(r.classList.contains("cl") && cloudHidden(r)); }).length;
+    note.textContent = n + (n === 1 ? " setup" : " setups") + " tested so far" + (c.contains("no-cloud") ? " (cloud models are hidden)." : c.contains("no-closed") ? " (cloud models without open weights are hidden)." : ". Not every model takes this round.");
   }
   function show(view) {
     var on = view === "advanced";
@@ -769,14 +778,14 @@ document.querySelectorAll(".scroll").forEach(function (box) {
     f.querySelector("h3").textContent = title;
     f.querySelector("figcaption p").textContent = text;
     k.textContent = "";
-    keys.forEach(function (x) { var s = el("span"), i = el("i", round ? "dot" : ""); i.style.setProperty("--k", "var(" + x[1] + ")"); s.appendChild(i); s.appendChild(document.createTextNode(x[0])); k.appendChild(s); });
+    keys.forEach(function (x) { var s = el("span"), i = el("i", (round ? "dot" : "") + (x[2] ? " open" : "")); i.style.setProperty("--k", "var(" + x[1] + ")"); s.appendChild(i); s.appendChild(document.createTextNode(x[0])); k.appendChild(s); });
   }
   function hours(min) { var h = Math.floor(min / 60), m = Math.round(min % 60); return (h ? h + " h " : "") + (m || !h ? m + " min" : ""); }
   function data() {
-    var on = sec.classList.contains("show-adv"), off = document.documentElement.classList.contains("no-cloud");
-    var out = (on ? adv : std).filter(function (r) { return r.dataset.score && !(on ? off && r.classList.contains("cl") : r.hidden); }).map(function (r) {
+    var on = sec.classList.contains("show-adv");
+    var out = (on ? adv : std).filter(function (r) { return r.dataset.score && !(on ? r.classList.contains("cl") && cloudHidden(r) : r.hidden); }).map(function (r) {
       return { model: r.dataset.model, setup: r.dataset.setup, score: +r.dataset.score, expert: +r.dataset.expert, min: +r.dataset.min,
-        cloud: r.classList.contains("cl") || r.classList.contains("cloud") };
+        cloud: r.classList.contains("cl") || r.classList.contains("cloud"), open: !!r.dataset.open, quant: r.dataset.quant || "" };
     });
     var one = !on && pick.value !== "all", seen = {};
     if (!one) out = out.filter(function (r) { return !seen[r.model] && (seen[r.model] = true); });   // rows are in score order: the first is the model's best
@@ -785,6 +794,8 @@ document.querySelectorAll(".scroll").forEach(function (box) {
   function say(d, r) {
     var a = [r.score + " of " + d.max, r.model + (r.setup ? " · " + r.setup : "")];
     if (!d.adv) a.push("Expert round " + r.expert + " of 16, first three rounds " + +(r.score - r.expert).toFixed(1) + " of 27");
+    if (r.open) a.push("Cloud, open weights");
+    if (r.quant) a.push("Local, " + r.quant + " weights");
     a.push(hours(r.min) + (d.adv ? " for the five tasks" : " for all 43 tasks"));
     return a;
   }
@@ -818,21 +829,22 @@ document.querySelectorAll(".scroll").forEach(function (box) {
   function drawBars(d) {
     var list = d.rows, many = {}, marks = [];
     list.forEach(function (r) { many[r.model] = (many[r.model] || 0) + 1; });
-    var local = list.some(function (r) { return !r.cloud; }), cloud = list.some(function (r) { return r.cloud; }), keys = [];
+    var local = list.some(function (r) { return !r.cloud; }), cloud = list.some(function (r) { return r.cloud && !r.open; }), open = list.some(function (r) { return r.open; }), keys = [];
     if (local) keys.push([d.adv ? "Local" : "Local, Expert round", "--c-local"]);
     if (local && !d.adv) keys.push(["Local, first three rounds", "--c-local-2"]);
     if (cloud) keys.push([d.adv ? "Cloud" : "Cloud, Expert round", "--c-cloud"]);
     if (cloud && !d.adv) keys.push(["Cloud, first three rounds", "--c-cloud-2"]);
+    if (open) keys.push(["Cloud, open weights", "--c-cloud", true]);
     head("c-bars", d.adv ? "Advanced score" : "Tasks solved",
       d.adv ? "Each model’s best setup, out of 100, where 100 matches the best published answers. Small gaps are noise."
         : d.one ? "Every setup of " + pick.value + ", out of 43 with no time limit." : "Each model’s best setup, out of 43 with no time limit. The first three rounds are nearly full for most models, so the bright Expert part tells them apart.", keys);
     bars.textContent = "";
     list.forEach(function (r) {
       var li = el("li"), bar = el("span", "bar"), c = r.cloud ? "--c-cloud" : "--c-local";
-      li.appendChild(el("span", "who", d.one ? r.setup || r.model : r.model.replace("Claude ", "") + (many[r.model] > 1 && r.setup ? " · " + r.setup : "")));
+      li.appendChild(el("span", "who", d.one ? r.setup || r.model : r.model.replace("Claude ", "") + (d.adv && r.quant ? " · " + r.quant : "") + (many[r.model] > 1 && r.setup ? " · " + r.setup : "")));
       (d.adv ? [[r.score, c]] : [[r.score - r.expert, c + "-2"], [r.expert, c]]).forEach(function (s) {
         if (!s[0]) return;
-        var i = el("i"); i.style.width = "calc((100% - 3.4rem) * " + (s[0] / d.max).toFixed(4) + ")"; i.style.background = "var(" + s[1] + ")"; bar.appendChild(i);
+        var i = el("i", r.open ? "open" : ""); i.style.width = "calc((100% - 3.4rem) * " + (s[0] / d.max).toFixed(4) + ")"; if (r.open) i.style.setProperty("--k", "var(" + s[1] + ")"); else i.style.background = "var(" + s[1] + ")"; bar.appendChild(i);
       });
       bar.appendChild(el("b", "", r.score));
       li.appendChild(bar); bars.appendChild(li);
@@ -843,12 +855,18 @@ document.querySelectorAll(".scroll").forEach(function (box) {
   }
   var ink = document.createElement("canvas").getContext("2d");
   function drawPlot(d) {
-    var W = plot.clientWidth, H = plot.clientHeight, L = 42, R = W > 600 ? 76 : 26, T = 22, B = 40, rows = d.rows;
+    var W = plot.clientWidth, H = plot.clientHeight, L = 14, R = 36, T = 38, B = 42, rows = d.rows;
+    // a score far below all the others would squeeze them into a strip: leave it off the scale and name it in the text
+    var low = rows.slice().sort(function (a, b) { return a.score - b.score; }), off = [];
+    while (low.length > 4 && low[1].score - low[0].score > d.max / 5) off.push(low.shift());
+    rows = rows.filter(function (r) { return off.indexOf(r) < 0; });
     var keys = [];
     if (rows.some(function (r) { return !r.cloud; })) keys.push(["Local", "--c-local"]);
-    if (rows.some(function (r) { return r.cloud; })) keys.push(["Cloud", "--c-cloud"]);
+    if (rows.some(function (r) { return r.cloud && !r.open; })) keys.push(["Cloud", "--c-cloud"]);
+    if (rows.some(function (r) { return r.open; })) keys.push(["Cloud, open weights", "--c-cloud", true]);
     head("c-time", "Score against time", (d.adv ? "Time for the five tasks, up to two hours each, same setups as the other chart." : "Time for all 43 tasks with no time limit, same setups as the other chart. Setups with only a timed run are left out.") +
-      " Right is a better score and up is faster, so the best are at the top right. Cloud speed depends on the provider, not your hardware.", keys, true);
+      " Higher is a better score and further left is faster, so the best are at the top left. Cloud speed depends on the provider, not your hardware." +
+      (off.length ? " Below the chart: " + off.map(function (r) { return (d.one && r.setup || r.model) + " (" + r.score + " in " + hours(r.min) + ")"; }).join(", ") + "." : ""), keys, true);
     plot.textContent = "";
     if (!rows.length || W < 50) return;
     var lo = Math.min.apply(null, rows.map(function (r) { return r.score; })), top = Math.max.apply(null, rows.map(function (r) { return r.score; }));
@@ -857,20 +875,21 @@ document.querySelectorAll(".scroll").forEach(function (box) {
     var maxMin = Math.max.apply(null, rows.map(function (r) { return r.min; })), minMin = Math.min.apply(null, rows.map(function (r) { return r.min; }));
     var from = minMin > maxMin * 0.6 && maxMin > 240 ? Math.floor(minMin / 60 - 0.5) * 60 : 0, wide = maxMin * 1.04 - from;   // all runs long: start the axis near the shortest
     var sx = wide > 360 ? 120 : wide > 150 ? 60 : 30;
-    var x = function (v) { return L + 8 + (v - lo) / (hi - lo) * (W - L - R - 8); }, y = function (v) { return T + (v - from) / wide * (H - T - B); };   // time runs downwards: fastest at the top
-    var s = svg("svg", { width: W, height: H, role: "group", "aria-label": "Score, left to right, against time, fastest at the top: one dot per setup" }), v, used = [];
+    // time along the bottom, fastest on the left; score upwards, with its scale on the right (owner, 31 Dec 2026)
+    var x = function (v) { return L + (v - from) / wide * (W - L - R); }, y = function (v) { return H - B - (v - lo) / (hi - lo) * (H - T - B); };
+    var s = svg("svg", { width: W, height: H, role: "group", "aria-label": "Score, best at the top, against time, fastest on the left: one dot per setup" }), v, used = [];
     for (v = from; v <= from + wide; v += sx) {
-      s.appendChild(svg("line", { "class": "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
-      s.appendChild(svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, sx < 60 ? v + " min" : v / 60 + " h"));
+      s.appendChild(svg("line", { "class": "grid", x1: x(v), x2: x(v), y1: T, y2: H - B }));
+      s.appendChild(svg("text", { x: x(v), y: H - B + 18, "text-anchor": "middle" }, sx < 60 ? v + " min" : v / 60 + " h"));
     }
     for (v = lo; v <= hi + 0.01; v += sy) {
-      s.appendChild(svg("line", { "class": "grid", x1: x(v), x2: x(v), y1: T, y2: H - B }));
-      s.appendChild(svg("text", { x: x(v), y: H - B + 18, "text-anchor": "middle" }, v));
+      s.appendChild(svg("line", { "class": "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      s.appendChild(svg("text", { x: W - R + 8, y: y(v) + 4 }, v));
     }
-    s.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end" }, (d.adv ? "Score out of 100" : "Tasks solved out of 43") + " \u2192"));
-    s.appendChild(svg("text", { x: 0, y: 11 }, "Total time, fastest at the top"));
-    used.push([0, 0, 170, 15]);
-    var pts = rows.map(function (r) { return { r: r, x: x(r.score), y: y(r.min) }; });
+    s.appendChild(svg("text", { x: W, y: 11, "text-anchor": "end" }, "\u2191 " + (d.adv ? "Score out of 100" : "Tasks solved out of 43")));
+    s.appendChild(svg("text", { x: 0, y: H - 4 }, "Total time, fastest on the left"));
+    used.push([W - 160, 0, W, 15]);
+    var pts = rows.map(function (r) { return { r: r, x: x(r.min), y: y(r.score) }; });
     pts.forEach(function (p) { used.push([p.x - 7, p.y - 7, p.x + 7, p.y + 7]); });
     // names go where they cross no dot or other name (local models first), else they are left to the hover text and the bars
     var multi = {};
@@ -878,12 +897,12 @@ document.querySelectorAll(".scroll").forEach(function (box) {
     rows.forEach(function (r) { multi[r.model] = (multi[r.model] || 0) + 1; });
     function gap(q, o) { return Math.hypot(Math.max(q[0] - o.x, 0, o.x - q[2]), Math.max(q[1] - o.y, 0, o.y - q[3])); }
     pts.slice().sort(function (a, b) { return a.r.cloud - b.r.cloud; }).forEach(function (p) {
-      var t = d.one ? p.r.setup || p.r.model : p.r.model.replace("Claude ", "") + (d.adv && multi[p.r.model] > 1 ? " · " + p.r.setup : ""), w = ink.measureText(t).width + 2;
+      var t = d.one ? p.r.setup || p.r.model : p.r.model.replace("Claude ", "") + (d.adv && p.r.quant ? " · " + p.r.quant : "") + (d.adv && multi[p.r.model] > 1 ? " · " + p.r.setup : ""), w = ink.measureText(t).width + 2;
       var spots = [[10, 4, 0], [-10 - w, 4, 0], [-w / 2, -11, 0], [-w / 2, 20, 0], [8, -9, 0], [8, 17, 0], [-8 - w, -9, 0], [-8 - w, 17, 0]], near = spots.length;
       [20, 26, 32, 38, 44, 50, 56, 62, 70, 78, 86, 94].forEach(function (dy) { [-w / 2, 6, -6 - w, 14, -14 - w, 18, -18 - w, 24, -24 - w, -32 - w].forEach(function (dx) { spots.push([dx, dy + 8, dy], [dx, -dy, -dy + 4]); }); });
       for (var i = 0; i < spots.length; i++) {
         var a = p.x + spots[i][0], b = p.y + spots[i][1], q = [a, b - 11, a + w, b + 3];
-        if (q[0] < L || q[2] > W || q[1] < 0 || q[3] > H - B) continue;
+        if (q[0] < 0 || q[2] > W - R || q[1] < 0 || q[3] > H - B) continue;
         if (used.some(function (u) { return q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]; })) continue;
         if (i < near && pts.some(function (o) { return o !== p && gap(q, o) < gap(q, p) + 6; })) continue;   // would read as another dot's name
         if (i >= near) {   // too crowded beside the dot: a thin line leads to the name, if it crosses nothing on the way
@@ -901,7 +920,10 @@ document.querySelectorAll(".scroll").forEach(function (box) {
     wire(pts.map(function (p) {
       var g = svg("g", { role: "img" });
       g.appendChild(svg("circle", { cx: p.x, cy: p.y, r: 13, fill: "transparent" }));
-      g.appendChild(svg("circle", { "class": "dot", cx: p.x, cy: p.y, r: 6, fill: "var(" + (p.r.cloud ? "--c-cloud" : "--c-local") + ")" }));
+      if (p.r.open) {
+        g.appendChild(svg("circle", { "class": "dot open", cx: p.x, cy: p.y, r: 7 }));
+        g.appendChild(svg("circle", { "class": "ring", cx: p.x, cy: p.y, r: 4.75 }));
+      } else g.appendChild(svg("circle", { "class": "dot", cx: p.x, cy: p.y, r: 6, fill: "var(" + (p.r.cloud ? "--c-cloud" : "--c-local") + ")" }));
       s.appendChild(g);
       return { e: g, d: d, r: p.r };
     }));
